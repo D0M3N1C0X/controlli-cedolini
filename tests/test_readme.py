@@ -37,3 +37,14 @@ def test_readme_aggiornato(out):
     attese.append(f"same figures for all\n  {len(ponte.run()['indicatori'])} clients")
     assert a["segnalazioni"].empty
     assert not [a for a in attese if a not in readme]
+
+
+def test_readme_conguaglio():
+    import anno
+    import conguaglio
+    k = conguaglio.riepilogo(conguaglio.calcola(*anno.genera_anno()))
+    oltre = k["cause"].loc["reddito oltre 28.000 €"]
+    readme = (C.ROOT / "README.md").read_text(encoding="utf-8")
+    for x in (f"all {k['dipendenti']} employees of the year:** {k['a_debito']} owe, {k['a_credito']} are owed",
+              f"the {int(oltre.dipendenti)} earning over €28,000 owe €{-oltre.medio:,.2f} on average"):
+        assert x in readme, x
