@@ -6,6 +6,7 @@ import pandas as pd
 
 import anno
 import config as C
+import conguaglio
 import controlli
 import fonti
 import ponte
@@ -98,10 +99,13 @@ def fatti(o: dict, rob: pd.DataFrame, coerente: dict) -> dict:
     }
 
 
-def write(o: dict, rob: pd.DataFrame, coerente: dict, an_: dict | None = None, po: dict | None = None) -> dict:
+def write(o: dict, rob: pd.DataFrame, coerente: dict, an_: dict | None = None, po: dict | None = None,
+          kg: dict | None = None) -> dict:
     f = fatti(o, rob, coerente)
     an_ = anno.run() if an_ is None else an_
     po = ponte.run() if po is None else po
+    kg = conguaglio.run(an_) if kg is None else kg
+    k = kg["riepilogo"]
     an, n = o["anomalie"], o["riepilogo_novembre"]
     L = []
     add = L.append
@@ -142,6 +146,11 @@ def write(o: dict, rob: pd.DataFrame, coerente: dict, an_: dict | None = None, p
     add("- **Gli stessi cedolini alimentano gli altri strumenti** (sezione 6): l'estratto per il kit della trasparenza "
         "retributiva dà gli stessi divari al codice del kit e a questo, e INPS e TFR tornano con il modello del costo "
         "del lavoro.")
+    oltre = k["cause"].loc["reddito oltre 28.000 €"]
+    add(f"- **Il conguaglio di dicembre** (sezione 7): {k['a_debito']} dei {k['dipendenti']} dipendenti hanno da "
+        f"restituire, {k['a_credito']} da ricevere. I debiti grossi sono prevedibili da gennaio: i {int(oltre.dipendenti)} "
+        f"dipendenti oltre 28.000 € pagano in media {euro(-oltre.medio)} a dicembre, perché tredicesima e "
+        "quattordicesima sono trattenute al 23% e l'anno le tassa al 33%. Nessuno è incapiente.")
     add("")
 
     add("## 1. Le segnalazioni, cedolino per cedolino")
@@ -262,8 +271,9 @@ def write(o: dict, rob: pd.DataFrame, coerente: dict, an_: dict | None = None, p
 
     sezione_anno(add, an_)
     sezione_ponte(add, po)
+    sezione_conguaglio(add, kg)
 
-    add("## 7. Come lo userei in un team payroll")
+    add("## 8. Come lo userei in un team payroll")
     add("")
     add("1. **Prima dell'invio, ogni mese:** l'export del software paghe entra nello script o nel foglio; si guardano "
         "solo le righe segnalate, a partire dalla priorità alta.")
@@ -275,7 +285,11 @@ def write(o: dict, rob: pd.DataFrame, coerente: dict, an_: dict | None = None, p
         "due mesi, per tarare la soglia di C07.")
     add("")
 
-    add("## 8. Metodo e limiti")
+    add("5. **A dicembre, prima del conguaglio:** la tabella della sezione 7 dice chi avrà un debito, di quanto e "
+        "perché; chi è oltre 28.000 € va avvisato prima della busta, non dopo.")
+    add("")
+
+    add("## 9. Metodo e limiti")
     add("")
     add("- **Due motori, una risposta.** Gli stessi controlli sono in Python e in formule nel foglio; il foglio "
         "Riconciliazione confronta ogni formula con Python, e la CI ricalcola il foglio con LibreOffice.")
@@ -359,6 +373,52 @@ def sezione_anno(add, a: dict) -> None:
 
 
 _mese = fonti.nome_mese
+
+
+def sezione_conguaglio(add, kg: dict) -> None:
+    """Sezione 7: il conguaglio IRPEF di fine anno sui dipendenti dell'anno intero (conguaglio.py)."""
+    t, k = kg["tabella"], kg["riepilogo"]
+    add("## 7. Il conguaglio di dicembre")
+    add("")
+    add(f"Ogni mese la ritenuta è una stima; a dicembre il sostituto rifà il conto sull'anno (art. 23 c. 3 DPR "
+        f"600/1973, F29, F43). Fatto sui {k['dipendenti']} dipendenti dell'anno intero, con lo stesso calcolo che C21 "
+        "fa alla cessazione: imposta sull'imponibile dell'anno, tredicesima e quattordicesima comprese, detrazioni e "
+        "trattamento integrativo rapportati ai giorni, somma del cuneo sul reddito vero, meno quanto trattenuto o "
+        "erogato nei mesi.")
+    add("")
+    add(f"- **{k['a_debito']} a debito, {k['a_credito']} a credito, {k['pari']} pari.** {euro(k['debito_totale'])} da "
+        f"trattenere, {euro(k['credito_totale'])} da restituire; {k['entro_10']} dipendenti si muovono di 10 € o meno. "
+        f"Il debito più alto è {euro(k['debito_max'])}, il credito più alto {euro(k['credito_max'])}.")
+    add(f"- **Nessuno è incapiente.** Il debito più alto vale il {pct(k['rapporto_max'])} del netto di dicembre: "
+        "la regola per chi non ha retribuzione sufficiente (versare, o rimandare con l'interesse dello 0,50% al mese, "
+        "F43) qui non serve, ma va controllata per chi esce a dicembre o è in aspettativa.")
+    add(f"- **Cuneo e trattamento integrativo.** La somma del cuneo si eroga ancora a {k['cuneo_erogazioni']} "
+        f"dipendenti e si recupera a {k['cuneo_recuperi']}, {k['cuneo_rateizzati']} dei quali sopra 60 €: dieci rate "
+        f"(F44). Il trattamento integrativo si eroga a {k['ti_erogazioni']} e si recupera a {k['ti_recuperi']}, "
+        f"{k['ti_rateizzati']} in otto rate (F45).")
+    add("")
+    add("**Perché la stima sbaglia.** Una causa per dipendente, la prima che vale in quest'ordine:")
+    add("")
+    spieg = {c.nome: c.spiegazione for c in conguaglio.CAUSE}
+    add(table(["Causa", "Dipendenti", "A debito", "A credito", "Effetto medio sul netto", "Da", "A", "Il meccanismo"],
+              [[n, int(r.dipendenti), int(r.a_debito), int(r.a_credito), euro(r.medio), euro(r.minimo),
+                euro(r.massimo), spieg[n]] for n, r in k["cause"].iterrows()], "lrrrrrrl"))
+    add("")
+    cl = k["clienti"]
+    add("**Per cliente.** Il conguaglio cambia le ritenute di dicembre, e quindi la delega che il cliente versa a "
+        "gennaio: C08 la confronta con i cedolini come ogni mese.")
+    add("")
+    add(table(["Cliente", "Dipendenti", "IRPEF del conguaglio", "Cuneo", "Trattamento integrativo",
+               "Effetto sui netti"],
+              [[c, int(r.dipendenti), euro(r.irpef), euro(r.cuneo), euro(r.ti), euro(r.effetto)]
+               for c, r in cl.iterrows()], "lrrrrr"))
+    add("")
+    add(f"*Il dettaglio per dipendente è in [report/conguaglio.csv](conguaglio.csv), {len(t)} righe. Positivo = a "
+        "favore del dipendente. Il conto non vede familiari a carico, oneri, altri redditi o un altro sostituto "
+        "nell'anno (S11): con quelli il conguaglio cambia, e un dipendente con due rapporti nell'anno va chiesto. "
+        "Dal 1° gennaio 2027 l'art. 23 DPR 600/1973 non è più in vigore: la regola passa al testo unico versamenti "
+        "e riscossione, l'articolo è da individuare (F46).*")
+    add("")
 
 
 def sezione_fonti(add) -> None:

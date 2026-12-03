@@ -7,6 +7,22 @@ Le cose che vengono dopo sono in [docs/roadmap.md](docs/roadmap.md).
 
 ### Aggiunto
 
+- **Il conguaglio di dicembre** (`src/conguaglio.py`, sezione 7 del rapporto, `report/conguaglio.csv`): il conto
+  di C21 rifatto il 31 dicembre per i 177 dipendenti dell'anno intero. Per ognuno IRPEF da trattenere o restituire,
+  cuneo e trattamento integrativo da erogare o recuperare, rate dei recuperi sopra 60 € (dieci e otto), incapienza,
+  e la causa in una riga. 105 a debito, 70 a credito; i 39 oltre 28.000 € pagano in media 255,74 €.
+- **Fonti F43-F47, lette su Normattiva il 3 dicembre 2026:** l'art. 23 c. 3 DPR 600/1973 nel testo in vigore fino
+  al 31 dicembre 2026 (termine, incapienza, interesse dello 0,50% al mese), le dieci rate del cuneo (L. 207/2024,
+  art. 1 c. 7), le otto del trattamento integrativo; dal 2027 la regola passa al testo unico versamenti e
+  riscossione e l'ulteriore detrazione è abrogata dal D.lgs. 117/2026, con gli articoli nuovi segnati da
+  verificare. Scelte S13 e S14.
+- **Guida operativa: dicembre** (calendario da ottobre a gennaio, come leggere il risultato, le domande del
+  dipendente), il [metodo](docs/conguaglio.md) e la versione inglese di guida e metodo in `docs/en/`.
+- **Template**, prima in italiano poi in inglese: richiesta dei dati, avviso del conguaglio, checklist di chiusura
+  dell'anno, scelta per l'incapienza.
+- **Il brief di una pagina** (`deliverables/brief.pdf`): cinque decisioni, ogni numero dal rapporto; un test
+  controlla che il PDF venga dall'HTML attuale e stia in una pagina.
+
 - **Tre fogli nuovi nel foglio di calcolo:** Anno (le segnalazioni dei dodici mesi e i nove errori di
   configurazione, con quota segnalata e mesi di ritardo in formula), Ponte (IVS di datore e dipendente, TFR a
   retribuzione costante, l'estratto per il kit della trasparenza e i divari medi per cliente con AVERAGEIFS) e
@@ -34,7 +50,7 @@ Le cose che vengono dopo sono in [docs/roadmap.md](docs/roadmap.md).
   fissato, ricalcola nella CI gli stessi divari dell'articolo 9 (`tools/ptk_indicatori.py`). Divari per categoria
   con i livelli del CCNL. INPS e TFR confrontati con il config.py di workforce-cost-model copiato a checksum fissato.
 
-- **Le fonti al mese chiuso, ottobre 2026** (`src/fonti.py`, sezione 8 del rapporto): fino a quando vale ogni
+- **Le fonti al mese chiuso, ottobre 2026** (`src/fonti.py`, sezione 8 del rapporto, ora 9): fino a quando vale ogni
   parametro con una data, con la fonte e il giorno della lettura; un test ferma la pipeline se un parametro non copre
   il mese controllato o un mese dell'anno.
 

@@ -15,6 +15,7 @@
 - **I controlli trovano ogni alterazione sopra il centesimo:** tutte le 857 delle 1.100 prove casuali che superano il centesimo (sezione 4). Un errore coerente lo vedono solo se nasce da un cambio rispetto al mese prima (C10).
 - **Su un anno intero, nove errori di configurazione del software paghe** (sezione 5): i 6 errori di regola sono segnalati dal primo mese e in ogni mese dopo; dei 3 di anagrafica, uno sbagliato dall'assunzione non lo vede nessun controllo, gli altri due li vede C10 una volta sola. L'anno pulito non dà falsi allarmi.
 - **Gli stessi cedolini alimentano gli altri strumenti** (sezione 6): l'estratto per il kit della trasparenza retributiva dà gli stessi divari al codice del kit e a questo, e INPS e TFR tornano con il modello del costo del lavoro.
+- **Il conguaglio di dicembre** (sezione 7): 105 dei 177 dipendenti hanno da restituire, 70 da ricevere. I debiti grossi sono prevedibili da gennaio: i 39 dipendenti oltre 28.000 € pagano in media 255,74 € a dicembre, perché tredicesima e quattordicesima sono trattenute al 23% e l'anno le tassa al 33%. Nessuno è incapiente.
 
 ## 1. Le segnalazioni, cedolino per cedolino
 
@@ -272,14 +273,48 @@ Il rinnovo del CCNL Terziario del 22 marzo 2024 alza i minimi a novembre 2026 e 
 
 *Due cose che il modello di costo non fa, senza che il costo cambi. Lo 0,50% dell'imponibile che si toglie dal TFR e si versa all'INPS (L. 297/1982, art. 3) sposta 21.915 € l'anno dal fondo TFR ai contributi per questi dipendenti, ma il datore paga lo stesso totale. E le altre voci INPS e INAIL del datore (6,0% nel modello) sono illustrative lì: qui la posizione INPS di ogni cliente (CIGS, FIS) è nei parametri, ed è da lì che il modello dovrebbe prenderle per un cliente vero.*
 
-## 7. Come lo userei in un team payroll
+## 7. Il conguaglio di dicembre
+
+Ogni mese la ritenuta è una stima; a dicembre il sostituto rifà il conto sull'anno (art. 23 c. 3 DPR 600/1973, F29, F43). Fatto sui 177 dipendenti dell'anno intero, con lo stesso calcolo che C21 fa alla cessazione: imposta sull'imponibile dell'anno, tredicesima e quattordicesima comprese, detrazioni e trattamento integrativo rapportati ai giorni, somma del cuneo sul reddito vero, meno quanto trattenuto o erogato nei mesi.
+
+- **105 a debito, 70 a credito, 2 pari.** 10.287,73 € da trattenere, 2.869,19 € da restituire; 101 dipendenti si muovono di 10 € o meno. Il debito più alto è 507,87 €, il credito più alto 434,59 €.
+- **Nessuno è incapiente.** Il debito più alto vale il 25% del netto di dicembre: la regola per chi non ha retribuzione sufficiente (versare, o rimandare con l'interesse dello 0,50% al mese, F43) qui non serve, ma va controllata per chi esce a dicembre o è in aspettativa.
+- **Cuneo e trattamento integrativo.** La somma del cuneo si eroga ancora a 43 dipendenti e si recupera a 9, 2 dei quali sopra 60 €: dieci rate (F44). Il trattamento integrativo si eroga a 7 e si recupera a 1, 1 in otto rate (F45).
+
+**Perché la stima sbaglia.** Una causa per dipendente, la prima che vale in quest'ordine:
+
+| Causa | Dipendenti | A debito | A credito | Effetto medio sul netto | Da | A | Il meccanismo |
+|---|---:|---:|---:|---:|---:|---:|---|
+| assunto nel 2026 | 8 | 0 | 8 | 246,30 € | 39,75 € | 434,59 € | ogni mese stima il reddito su 14 mensilità intere: quello vero è più basso, e detrazioni e trattamento integrativo più alti |
+| passaggio di livello o part-time | 4 | 2 | 2 | 26,89 € | −15,85 € | 127,94 € | la stima del reddito dell'anno cambia a metà anno |
+| soglia del cuneo o del trattamento integrativo | 43 | 18 | 23 | 8,63 € | −29,50 € | 69,63 € | la stima mensile e il reddito vero cadono in fasce diverse |
+| reddito oltre 28.000 € | 39 | 39 | 0 | −255,74 € | −507,87 € | −2,92 € | tredicesima e quattordicesima trattenute al 23% degli scaglioni mensili, mentre l'anno le tassa al 33% |
+| straordinari | 68 | 33 | 35 | 1,98 € | −15,48 € | 55,51 € | un mese con straordinari proietta un reddito più alto su tutto l'anno |
+| arrotondamenti | 15 | 13 | 2 | −1,91 € | −2,74 € | 0,01 € | le stime dei mesi tornano con l'anno a meno di qualche euro |
+
+**Per cliente.** Il conguaglio cambia le ritenute di dicembre, e quindi la delega che il cliente versa a gennaio: C08 la confronta con i cedolini come ogni mese.
+
+| Cliente | Dipendenti | IRPEF del conguaglio | Cuneo | Trattamento integrativo | Effetto sui netti |
+|---|---:|---:|---:|---:|---:|
+| A | 18 | 1.663,57 € | 1.335,99 € | 0,00 € | −327,58 € |
+| B | 74 | 7.191,05 € | 4.229,21 € | −200,00 € | −3.161,84 € |
+| C | 27 | 2.054,92 € | 807,38 € | 1.087,12 € | −160,42 € |
+| D | 22 | 3.049,53 € | 867,94 € | 0,00 € | −2.181,59 € |
+| E | 16 | 1.334,68 € | 600,27 € | 642,47 € | −91,94 € |
+| F | 20 | 963,78 € | −531,39 € | 0,00 € | −1.495,17 € |
+
+*Il dettaglio per dipendente è in [report/conguaglio.csv](conguaglio.csv), 177 righe. Positivo = a favore del dipendente. Il conto non vede familiari a carico, oneri, altri redditi o un altro sostituto nell'anno (S11): con quelli il conguaglio cambia, e un dipendente con due rapporti nell'anno va chiesto. Dal 1° gennaio 2027 l'art. 23 DPR 600/1973 non è più in vigore: la regola passa al testo unico versamenti e riscossione, l'articolo è da individuare (F46).*
+
+## 8. Come lo userei in un team payroll
 
 1. **Prima dell'invio, ogni mese:** l'export del software paghe entra nello script o nel foglio; si guardano solo le righe segnalate, a partire dalla priorità alta.
 2. **C07 diventa una domanda al cliente,** non un errore: se lo straordinario c'è, si registra l'evento e il mese dopo non torna.
 3. **Prima di ogni tranche contrattuale:** la tabella di novembre dice al cliente quanto costa l'aumento e chi assorbe, prima del cedolino e non dopo.
 4. **Il passo successivo** è collegarlo all'export reale e misurare quante segnalazioni sono giuste nei primi due mesi, per tarare la soglia di C07.
 
-## 8. Metodo e limiti
+5. **A dicembre, prima del conguaglio:** la tabella della sezione 7 dice chi avrà un debito, di quanto e perché; chi è oltre 28.000 € va avvisato prima della busta, non dopo.
+
+## 9. Metodo e limiti
 
 - **Due motori, una risposta.** Gli stessi controlli sono in Python e in formule nel foglio; il foglio Riconciliazione confronta ogni formula con Python, e la CI ricalcola il foglio con LibreOffice.
 - **Contributi per posizione.** L'aliquota a carico del dipendente viene dalla media del semestre e dal settore del cliente (Parametri): va presa dalla sua posizione INPS, non stimata.

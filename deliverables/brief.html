@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedolini e conguaglio: il brief</title>
+<style>
+@page { size: A4; margin: 10mm 12mm; }
+:root { --ink:#1d1d1f; --soft:#424245; --muted:#6e6e73; --line:#d2d2d7; --wash:#f5f5f7; --accent:#0066cc;
+  --flag:#c4000f; --flagwash:#fdeceb; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0 auto; max-width: 186mm; color: var(--ink); background: #fff;
+  font: 9pt/1.34 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink);
+  padding-bottom: 2mm; margin-bottom: 3mm; }
+h1 { font-size: 16pt; margin: 0; letter-spacing: -.01em; }
+.meta { color: var(--muted); font-size: 8pt; text-align: right; }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin-bottom: 2.4mm; }
+.kpi { background: var(--wash); border-radius: 2mm; padding: 2mm 2.5mm; }
+.kpi b { display: block; font-size: 13pt; letter-spacing: -.01em; }
+.kpi span { color: var(--soft); font-size: 7.6pt; }
+h2 { font-size: 10.5pt; margin: 2.6mm 0 1mm; display: flex; gap: 2mm; align-items: baseline; }
+h2 .no { background: var(--ink); color: #fff; border-radius: 50%; width: 5mm; height: 5mm; font-size: 8pt;
+  display: inline-flex; align-items: center; justify-content: center; flex: none; }
+p { margin: 0 0 1.3mm; }
+.do { border-left: 3px solid var(--accent); padding-left: 2.5mm; }
+.flag { background: var(--flagwash); border-left: 3px solid var(--flag); padding: 1.6mm 2.5mm; border-radius: 0 2mm 2mm 0;
+  margin-top: 2.4mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+table { border-collapse: collapse; width: 100%; font-size: 8.2pt; margin: .8mm 0 1.3mm; }
+th, td { padding: .5mm 1.2mm; border-bottom: 1px solid var(--line); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+td.n { white-space: nowrap; }
+td.why, th.why { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 7.4pt; }
+.cant { background: var(--wash); border-radius: 2mm; padding: 1.6mm 3mm; margin-top: 2.4mm; }
+.cant ul { margin: .6mm 0 0; padding-left: 4mm; }
+footer { margin-top: 3mm; padding-top: 1.6mm; border-top: 1px solid var(--line); color: var(--muted); font-size: 7.2pt; }
+a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Cedolini di settembre, conguaglio di dicembre</h1>
+  <div class="meta">6 clienti, quattro CCNL · 182 cedolini<br>Ventitré controlli prima dell'invio</div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>69</b><span>segnalazioni, 51 ad alta priorità, su 65 cedolini</span></div>
+  <div class="kpi"><b>10</b><span>dipendenti sotto il minimo, 305,24 € al mese</span></div>
+  <div class="kpi"><b>212,40 €</b><span>di ritenute mancanti nell'F24 del cliente C</span></div>
+  <div class="kpi"><b>33.843 €</b><span>l'anno, la tranche del Terziario dopo gli assorbimenti</span></div>
+  <div class="kpi"><b>105 / 70</b><span>dipendenti a debito / a credito al conguaglio</span></div>
+</div>
+
+<div class="cols">
+<section>
+<h2><span class="no">1</span>Correggere prima dell'invio</h2>
+<table>
+<thead><tr><th>Settembre</th><th>Segnalazioni</th><th>Alta priorità</th></tr></thead>
+<tbody>
+<tr><td>Cliente A</td><td>9</td><td>4</td></tr>
+<tr><td>Cliente B</td><td>32</td><td>26</td></tr>
+<tr><td>Cliente C</td><td>9</td><td>6</td></tr>
+<tr><td>Cliente D</td><td>8</td><td>6</td></tr>
+<tr><td>Cliente E</td><td>5</td><td>3</td></tr>
+<tr><td>Cliente F</td><td>6</td><td>6</td></tr>
+</tbody>
+</table>
+<p class="do"><b>Decidere:</b> nessun cedolino parte con una segnalazione ad alta priorità aperta; le medie si
+chiudono o si motivano per iscritto, e il revisore firma.</p>
+</section>
+<section>
+<h2><span class="no">2</span>Pagare i minimi, integrare l'F24</h2>
+<p>10 dipendenti hanno il tabellare fermo alla tranche precedente: mancano 305,24 €
+al mese più gli arretrati. L'F24 del cliente C ha 212,40 € di ritenute in meno dei cedolini.</p>
+<p class="do"><b>Decidere:</b> differenze e arretrati nel cedolino di ottobre; la delega del cliente C integrata
+prima della scadenza.</p>
+<h2><span class="no">3</span>Dire ai clienti quanto costa novembre</h2>
+<p>La tranche del Terziario vale 3.861,05 € al mese per 117 dipendenti; il superminimo
+assorbibile ne copre 1.443,69 € in 44 casi. Restano 33.843 € l'anno.</p>
+<p class="do"><b>Decidere:</b> la tabella per cliente va prima del cedolino; l'assorbimento lo decide la lettera di
+assunzione, non il software.</p>
+</section>
+</div>
+
+<h2><span class="no">4</span>Avvisare a novembre chi pagherà a dicembre</h2>
+<table>
+<thead><tr><th class="why">Perché il conguaglio non è zero</th><th>Dipendenti</th><th>Effetto medio sul netto</th><th>Da</th><th>A</th></tr></thead>
+<tbody>
+<tr><td class="why">assunto nel 2026</td><td>8</td><td class="n">246,30 €</td><td class="n">39,75 €</td><td class="n">434,59 €</td></tr>
+<tr><td class="why">passaggio di livello o part-time</td><td>4</td><td class="n">26,89 €</td><td class="n">−15,85 €</td><td class="n">127,94 €</td></tr>
+<tr><td class="why">soglia del cuneo o del trattamento integrativo</td><td>43</td><td class="n">8,63 €</td><td class="n">−29,50 €</td><td class="n">69,63 €</td></tr>
+<tr><td class="why">reddito oltre 28.000 €</td><td>39</td><td class="n">−255,74 €</td><td class="n">−507,87 €</td><td class="n">−2,92 €</td></tr>
+<tr><td class="why">straordinari</td><td>68</td><td class="n">1,98 €</td><td class="n">−15,48 €</td><td class="n">55,51 €</td></tr>
+<tr><td class="why">arrotondamenti</td><td>15</td><td class="n">−1,91 €</td><td class="n">−2,74 €</td><td class="n">0,01 €</td></tr>
+</tbody>
+</table>
+<p class="do"><b>Decidere:</b> i 39 dipendenti oltre 28.000 € pagano in media 255,74 €
+a dicembre perché tredicesima e quattordicesima sono trattenute al 23% e l'anno le tassa al 33%: si sa da gennaio, e
+l'avviso parte a novembre. Recuperi di cuneo sopra 60 € in dieci rate, di trattamento integrativo in otto. Nessun
+dipendente è incapiente: il debito più alto è il 25% del netto di dicembre.</p>
+
+<h2><span class="no">5</span>Chiedere i documenti per l'anagrafica</h2>
+<p>I controlli trovano tutte le 857 alterazioni casuali sopra il centesimo, ma un errore
+coerente passa: il dipendente A003, inquadrato un livello sotto e ricalcolato da capo, prende
+77,98 € netti in meno al mese senza una segnalazione.</p>
+<p class="do"><b>Decidere:</b> a ogni assunzione, livello e mansioni confrontati con la lettera; un cambio senza
+evento è sempre una domanda al cliente (C10).</p>
+
+<div class="flag"><b>Dal 1° gennaio 2027 cambiano i riferimenti.</b> L'art. 23 DPR 600/1973, che regola ritenute e
+conguaglio, non è più in vigore e passa al testo unico versamenti e riscossione; l'ulteriore detrazione del cuneo è
+abrogata dal nuovo testo unico delle imposte sui redditi. Gli articoli nuovi vanno letti prima delle buste di gennaio.</div>
+
+<div class="cant"><b>Quello che i controlli non sanno dire</b>
+<ul>
+<li>Familiari a carico, oneri, altri redditi o un secondo sostituto: cambiano ritenute e conguaglio, e vanno chiesti al dipendente.</li>
+<li>Operai e personale viaggiante: malattia e preavviso hanno altre regole; nei dati d'esempio ci sono solo impiegati.</li>
+<li>IRPEF e prima fascia INPS 2027: le regole lette valgono fino a dicembre 2026.</li>
+</ul></div>
+
+<footer>Clienti e dipendenti inventati; le regole di CCNL, INPS e IRPEF sono reali, con fonte e data in docs/fonti.md.
+Rapporto, foglio di calcolo, strumento nel browser, guida operativa e template:
+<a href="https://d0m3n1c0x.github.io/controlli-cedolini/">d0m3n1c0x.github.io/controlli-cedolini/</a> · github.com/D0M3N1C0X/controlli-cedolini. Non è consulenza del
+lavoro né fiscale.</footer>
+</main>
+</body>
+</html>

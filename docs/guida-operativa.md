@@ -89,6 +89,41 @@ versamento.
 Dopo due o tre mesi il registro dice quanti errori i controlli fermano, quanto tempo costano e quali soglie
 correggere: è la base per decidere se estenderli ad altri clienti.
 
+## Dicembre: il conguaglio
+
+Il conguaglio di fine anno è un controllo a parte: torna sempre con se stesso, e un errore si vede solo a maggio,
+nel 730 del dipendente. Il metodo è in [conguaglio.md](conguaglio.md), il risultato sui dati d'esempio nella sezione 7
+del [rapporto](../report/rapporto.md).
+
+| Quando | Passo | Chi | Risultato |
+|---|---|---|---|
+| Ottobre | [Chiedere ai dipendenti i dati](../templates/it/richiesta-dati-conguaglio.md) che il software non ha: altri rapporti nell'anno, familiari a carico, detrazioni da non applicare | Operatore, referente del cliente | Dati in anagrafica entro novembre |
+| Novembre | Rifare il conguaglio sui progressivi a novembre più dicembre stimato; avvisare chi avrà un debito sopra il 10% del netto, a partire da chi è oltre 28.000 € | Operatore | [Avviso al dipendente](../templates/it/avviso-conguaglio.md) prima della busta |
+| Dicembre | Elaborare il conguaglio nel software e rifarlo da fuori: imposta dell'anno, cuneo, trattamento integrativo; differenze sopra un euro spiegate | Operatore, revisore | [Checklist di chiusura](../templates/it/checklist-chiusura-anno.md) firmata |
+| Dicembre | Recuperi di cuneo o trattamento integrativo sopra 60 €: in rate (dieci e otto), mai in una volta | Operatore | Rate impostate nel software |
+| Dicembre | Netto che non basta per il debito: il dipendente sceglie se versare o rateizzare con l'interesse dello 0,50% al mese | Operatore, dipendente | [Scelta firmata](../templates/it/scelta-incapienza.md) |
+| Gennaio | F24 con le ritenute di dicembre: C08 come ogni mese | Operatore | Delega pari ai cedolini |
+| Gennaio 2027 | Rileggere le fonti: dal 2027 la regola del conguaglio e l'ulteriore detrazione passano ai testi unici (F46, F47) | Revisore | [fonti.md](fonti.md) aggiornato |
+
+**Come si legge il risultato.**
+
+| Risultato | Cosa vuol dire | Cosa fare |
+|---|---|---|
+| Debito per chi è oltre 28.000 € | Tredicesima e quattordicesima trattenute al 23%, l'anno le tassa al 33% | Normale: avvisare prima, non correggere |
+| Credito grosso per chi è assunto nell'anno | La stima del mese proiettava 14 mensilità intere | Normale |
+| Credito o debito grosso per chi c'è da gennaio senza eventi | Qualcosa non torna nei mesi | Rifare i mesi: tabella IRPEF, detrazioni, cuneo (C20) |
+| Recupero sopra 60 € in una volta | Rate non impostate | Correggere prima della busta |
+| Differenza fra il software e il conto da fuori | Dati diversi (altri redditi, familiari) o regola diversa | Chiedere il dato o rileggere la regola, non forzare |
+
+**Le domande del cliente e del dipendente.**
+
+| Domanda | La risposta |
+|---|---|
+| "Perché a dicembre prendo meno?" | Le mensilità aggiuntive sono trattenute a scaglioni mensili, senza detrazioni; l'anno le tassa all'aliquota vera. Si poteva sapere da gennaio. |
+| "Posso pagare a rate?" | Se il netto non basta, sì: versando al sostituto o autorizzando la trattenuta sulle buste dopo, con l'interesse dello 0,50% al mese (F43). |
+| "Perché mi tolgono il cuneo?" | Il reddito dell'anno è più alto di quello stimato nei mesi; sopra 60 € il recupero è in dieci rate (F44). |
+| "Ho un altro lavoro, cambia qualcosa?" | Sì: senza la CU dell'altro sostituto il conguaglio guarda solo questo rapporto, e la differenza si regola nella dichiarazione dei redditi. |
+
 ## Quando è il controllo a sbagliare
 
 Succede: una regola può non coprire un caso, o la fonte può essere cambiata. In quel caso non si forza il
