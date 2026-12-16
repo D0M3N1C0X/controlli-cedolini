@@ -16,6 +16,8 @@
   <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-6e6e73">
 </p>
 
+<p align="center"><sub>Part of <b>Velatura</b>, the fictional company this portfolio's HR projects share: its payroll service in Milan checks these payslips for the group's clients (<a href="https://github.com/D0M3N1C0X/hr-people-analytics/tree/main/data#org---the-organisation-the-portfolio-shares">the register</a>). <a href="https://d0m3n1c0x.github.io/cases/one-organisation.html">Read them as one story</a>.</sub></p>
+
 ## Why this matters
 
 An Italian payroll provider sends hundreds of payslips a month to its clients, and every mistake the client finds
@@ -26,7 +28,8 @@ run before the payslips go out**. Each one **recomputes the item from the rules 
 restaurants, Logistica for freight and forwarding), INPS and the 2026 income tax law, or compares it with last month
 and with the F24 tax payment, so it does not depend on how the payroll software calculated it.
 
-> **Synthetic data, real rules.** Six clients, one per agreement and three on the Terziario, and 182 invented
+> **Synthetic data, real rules.** The provider is Velatura's payroll service in Milan, run by Velatura Italia S.r.l.
+> for clients of the group: six of them, one per agreement and three on the Terziario, and 182 invented
 > employees, with errors planted on purpose; minimums (rebuilt to the cent from the signatories' own tables),
 > seniority steps, 13th and 14th month rules, holidays, leave hours, notice, sick pay and the employer's top-up of each
 > agreement, read in the texts the signatories publish or filed at CNEL; INPS rates by position, sick and maternity pay from INPS circulars; severance
@@ -240,7 +243,7 @@ node tests/js/check_controlli.mjs   # the browser tool against Python
 </picture></a>
 
 **On its own:** Pre-release checks on Italian payslips under four CCNLs, leavers included, in Python, a live-formula sheet and a browser tool that agree.
-**In the system:** The Italian payroll in practice: its year of payslips becomes an extract the kit's own code reads, and its contributions are checked against the cost model's rules.
+**In the system:** Velatura's payroll service in Milan, checking its clients' payslips: its year of payslips becomes an extract the kit's own code reads, and its contributions are checked against the cost model's rules.
 
 | | |
 |---|---|
