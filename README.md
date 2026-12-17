@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site-assets/cover-dark.png">
-  <img alt="Catch payroll errors before the client does: 69 of 69 planted errors found with no false alarms; 6 of 6 rule errors flagged from their first month, across a whole year; three engines, Python, a live spreadsheet and a browser tool, in agreement." src="site-assets/cover-light.png">
+  <img alt="Catch payroll errors before the client does: 69 of 69 planted errors found with no false alarms, and all of 1,100 random alterations above one cent; 6 of 6 rule errors flagged from their first month, across a whole year; one blind spot on record." src="site-assets/cover-light.png">
 </picture>
 
 <p align="center">
