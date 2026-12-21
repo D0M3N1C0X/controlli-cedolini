@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site-assets/cover-dark.png">
-  <img alt="Catch payroll errors before the client does: 69 of 69 planted errors found with no false alarms, and all of 1,100 random alterations above one cent; 6 of 6 rule errors flagged from their first month, across a whole year; one blind spot on record." src="site-assets/cover-light.png">
-</picture>
+<a href="https://d0m3n1c0x.github.io/controlli-cedolini/strumento/?lang=en"><img src="site-assets/cover.svg" alt="Catch payslip errors before payday. 69 planted errors in 182 payslips and their tax forms: all found, no false alarms." width="100%"></a>
 
 <p align="center">
   <a href="https://d0m3n1c0x.github.io/controlli-cedolini/strumento/?lang=en"><b>Try the browser tool</b></a> ·
