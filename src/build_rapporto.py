@@ -121,7 +121,7 @@ def write(o: dict, rob: pd.DataFrame, coerente: dict, an_: dict | None = None, p
     add("> Ventitré controlli da passare prima di mandare i cedolini al cliente. I controlli ricalcolano "
         "ogni voce dalle regole del contratto e dell'INPS, o la confrontano con il mese prima e con l'F24: "
         "non serve sapere come l'ha calcolata il software paghe. "
-        "Non è consulenza del lavoro.")
+        "Non è una certificazione né un parere legale.")
     add("")
     add("## In sintesi")
     add("")

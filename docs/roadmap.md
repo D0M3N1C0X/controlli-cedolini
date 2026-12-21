@@ -1,21 +1,21 @@
 # Roadmap
 
-Cosa viene dopo, in ordine di valore per un team paghe. Ogni voce dice perché conta e cosa serve per farla. Le
-date sono un'intenzione, non una promessa.
+What comes next, in order of value to a payroll team. Each item says why it matters and what it needs. The dates are
+an intention, not a promise.
 
-| # | Cosa | Perché conta | Cosa serve | Quando |
+| # | What | Why it matters | What it needs | When |
 |---|---|---|---|---|
-| 1 | **Misure da un uso reale**: errori veri, falsi allarmi e tempo su un mese di cedolini veri | Oggi la precisione è misurata solo su errori inseriti da me | Un cliente disposto a provare lo strumento nel browser: i file restano suoi | Appena possibile |
-| 2 | **Operai e personale viaggiante** nei CCNL della v2.2 | C22 e le regole di malattia valgono per gli impiegati (D30); gli operai hanno un'altra base INPS e altri preavvisi | Le regole INPS per gli operai (giornate retribuite) e le parti del Metalmeccanico e della Logistica che li riguardano | 2027 |
-| 3 | **Mappature degli export** dei software paghe più usati verso le colonne del modello | Oggi l'export va adattato a mano: è il primo ostacolo per chi prova | Un export vero (solo i nomi delle colonne) per ogni software | Con il punto 1 |
-| 4 | **Altri contratti**, dopo i quattro della v2.2 (Terziario, Metalmeccanico, Turismo, Logistica): una riga di `config.CCNL` e una tabella per contratto | Il motore per contratto c'è (D28): ogni CCNL in più è lavoro di fonti, non di codice | La fonte primaria di ciascun contratto, e il testo vigente del Terziario dall'archivio CNEL | 2027 |
-| 5 | **F24 completo**: quota INPS a carico dell'azienda e addizionali IRPEF | C08 oggi riconcilia solo ritenute 1001 e contributi dei dipendenti | Aliquote azienda per posizione; codici tributo 3802 e 3848 | 2027 |
+| 1 | **Measures from real use**: real errors, false alarms and time spent on a month of real payslips | Today precision is measured only on errors I planted | A client willing to try the browser tool: the files stay with them | As soon as possible |
+| 2 | **Blue-collar and travelling staff** in the agreements added in v2.2 | C22 and the sickness rules hold for white-collar staff (D30); blue-collar workers have another INPS base and other notice periods | The INPS rules for blue-collar workers (paid days) and the parts of the Metalmeccanico and Logistica agreements about them | 2027 |
+| 3 | **Column mappings** from the exports of the most used payroll software to the model's columns | Today the export is adapted by hand: it is the first obstacle for anyone trying it | A real export (the column names only) for each product | With item 1 |
+| 4 | **More agreements** after the four of v2.2 (Terziario, Metalmeccanico, Turismo, Logistica): one row in `config.CCNL` and one table per agreement | The per-agreement engine is there (D28): each new CCNL is work on sources, not on code | The primary source of each agreement, and the current Terziario text from the CNEL archive | 2027 |
+| 5 | **The full F24**: the employer's INPS share and the income tax surcharges | C08 reconciles only withholding under code 1001 and employee contributions | Employer rates by position; tax codes 3802 and 3848 | 2027 |
 
-Un anno intero di cedolini e nove errori di configurazione (sezione 5 del rapporto) dicono che l'anagrafica è
-il punto cieco dei controlli aritmetici: un confronto con i documenti del cliente, all'assunzione e a ogni
-segnalazione C10, resta un passo manuale.
+A whole year of payslips and nine configuration errors (section 5 of the report) show that personnel records are the
+blind spot of arithmetic checks: comparing them with the client's documents, at hiring and at every C10 flag, remains
+a manual step.
 
-L'indennità sostitutiva del preavviso (ex punto 2) è C23 da novembre 2026.
+Pay in lieu of notice, once item 2, has been C23 since November 2026.
 
-Le scelte che hanno portato fin qui sono in [decisioni.md](decisioni.md); cosa è già stato fatto, nel
+The choices behind the project are in [decisioni.md](decisioni.md) (in Italian); what is already done is in the
 [CHANGELOG](../CHANGELOG.md).

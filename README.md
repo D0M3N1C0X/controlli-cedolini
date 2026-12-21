@@ -15,6 +15,10 @@
 
 <p align="center"><sub>Part of <b>Velatura</b>, the fictional company this portfolio's HR projects share: its payroll service in Milan checks these payslips for the group's clients (<a href="https://github.com/D0M3N1C0X/hr-people-analytics/tree/main/data#org---the-organisation-the-portfolio-shares">the register</a>). <a href="https://d0m3n1c0x.github.io/cases/one-organisation.html">Read them as one story</a>.</sub></p>
 
+<!-- portfolio-status:start · generated from d0m3n1c0x.github.io/map/portfolio.json by tools/map.py; edit there, not here -->
+> **Status: prototype.** The rules are read at the source and dated, and every planted error is found. It has not been tried on real payslips or reviewed by a payroll consultant. Last checked: 21 December 2026.
+<!-- portfolio-status:end -->
+
 ## Why this matters
 
 An Italian payroll provider sends hundreds of payslips a month to its clients, and every mistake the client finds
@@ -31,7 +35,8 @@ and with the F24 tax payment, so it does not depend on how the payroll software 
 > seniority steps, 13th and 14th month rules, holidays, leave hours, notice, sick pay and the employer's top-up of each
 > agreement, read in the texts the signatories publish or filed at CNEL; INPS rates by position, sick and maternity pay from INPS circulars; severance
 > revaluation from ISTAT's indices, recomputed to the sixth decimal; income tax with the 2026 brackets, credits,
-> tax-wedge measures and the adjustment at leaving, read in the official texts. Every source is in [docs/fonti.md](docs/fonti.md). Not legal advice. The report, the catalogue
+> tax-wedge measures and the adjustment at leaving, read in the official texts. Every source is in
+> [docs/fonti.md](docs/fonti.md), read between 6 October and 3 December 2026. **Not a certification, and not legal advice.** The report, the catalogue
 > and the runbook are in Italian, the language of Italian payroll; the browser tool switches between Italian and
 > English.
 
@@ -198,34 +203,36 @@ node tests/js/check_controlli.mjs   # the browser tool against Python
 
 ```
 ├── data/
-│   ├── ccnl_*.csv           minimi per tranche e scatti dei quattro CCNL, con fonte
-│   ├── cedolini.csv         agosto e settembre 2026, sintetici
-│   ├── f24.csv              deleghe di settembre per cliente
-│   └── errori_inseriti.csv  cosa è stato sbagliato apposta, per misurare i controlli
+│   ├── ccnl_*.csv           minimums by tranche and seniority steps of the four CCNLs, with sources
+│   ├── cedolini.csv         August and September 2026, synthetic
+│   ├── f24.csv              September's tax payments by client
+│   └── errori_inseriti.csv  what was planted on purpose, to measure the checks
 ├── src/
-│   ├── config.py            parametri e soglie
-│   ├── regole.py            le regole del contratto, scritte una volta
-│   ├── controlli.py         i ventitré controlli, la tranche di novembre, la valutazione
-│   ├── robustezza.py        alterazioni casuali e l'errore coerente
-│   ├── anno.py              un anno intero e nove errori di configurazione
-│   ├── ponte.py             verso il kit della trasparenza e il modello del costo del lavoro
-│   ├── statistica.py        regole contro un rilevatore statistico
-│   ├── build_foglio.py      il foglio di calcolo con le formule
-│   ├── build_rapporto.py    il rapporto
-│   ├── build_catalogo.py    il catalogo dei controlli, dalle regole e dal foglio
-│   ├── genera.py            i dati sintetici
-│   └── run_all.py           tutto in un comando
-├── deliverables/            il foglio di calcolo
-├── report/                  rapporto, pagina HTML, segnalazioni
+│   ├── config.py            parameters and thresholds
+│   ├── regole.py            the agreements' rules, written once
+│   ├── controlli.py         the twenty-three checks, the November tranche, the evaluation
+│   ├── robustezza.py        random alterations and the coherent error
+│   ├── anno.py              a whole year and nine configuration errors
+│   ├── ponte.py             towards the pay-transparency kit and the cost model
+│   ├── statistica.py        rules against a statistical detector
+│   ├── fonti.py             how long each dated parameter holds
+│   ├── build_foglio.py      the spreadsheet and its formulas
+│   ├── build_rapporto.py    the report
+│   ├── build_catalogo.py    the catalogue of checks, from the rules and the sheet
+│   ├── genera.py            the synthetic data
+│   └── run_all.py           everything in one command
+├── deliverables/            the spreadsheet and the one-page brief
+├── report/                  report, HTML page, flags
 ├── docs/
-│   ├── catalogo-controlli.md una scheda per controllo, generata dal codice
-│   ├── guida-operativa.md   la procedura del mese per il team paghe
-│   ├── architettura.md      come restano uguali le tre versioni
-│   ├── roadmap.md           cosa viene dopo
-│   ├── fonti.md             fonte e stato di ogni regola, correzioni
-│   ├── decisioni.md         le scelte di metodo e le alternative scartate
-│   └── dizionario-dati.md   ogni colonna dei dati
-├── tools/ptk_indicatori.py  il codice del kit della trasparenza sull'estratto italiano (nella CI)
+│   ├── architecture.md      how the three versions stay equal, how to add a check
+│   ├── roadmap.md           what comes next
+│   ├── en/                  the runbook and the year-end adjustment in English
+│   ├── catalogo-controlli.md  one card per check, generated from the code (Italian)
+│   ├── guida-operativa.md   the payroll team's monthly procedure (Italian)
+│   ├── fonti.md             source and status of every rule, corrections (Italian)
+│   ├── decisioni.md         the choices of method and the alternatives dropped (Italian)
+│   └── dizionario-dati.md   every column of the data (Italian)
+├── tools/ptk_indicatori.py  the pay-transparency kit's code on the Italian extract (in CI)
 └── tests/
 ```
 

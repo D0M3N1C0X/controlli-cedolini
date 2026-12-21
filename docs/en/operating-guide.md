@@ -75,4 +75,4 @@ employee's tax return. Method in [year-end-adjustment.md](year-end-adjustment.md
 
 It happens: a rule may not cover a case, or the source may have changed. Do not force the payslip to make the check
 pass. Log the case, verify the rule in [fonti.md](../fonti.md) and, if needed, change the rule as
-[architettura.md](../architettura.md) explains.
+[architecture.md](../architecture.md) explains.
