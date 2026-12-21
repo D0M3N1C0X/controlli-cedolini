@@ -1,224 +1,223 @@
 # Changelog
 
-Cosa cambia a ogni versione, per chi usa i controlli. Formato [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/).
-Le cose che vengono dopo sono in [docs/roadmap.md](docs/roadmap.md).
+What changes in each version, for the people who use the checks. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
-## [Non rilasciato]
+## [2.3.0] - 2026-12-21
 
-### Aggiunto
+### Added
 
-- **Il conguaglio di dicembre** (`src/conguaglio.py`, sezione 7 del rapporto, `report/conguaglio.csv`): il conto
-  di C21 rifatto il 31 dicembre per i 177 dipendenti dell'anno intero. Per ognuno IRPEF da trattenere o restituire,
-  cuneo e trattamento integrativo da erogare o recuperare, rate dei recuperi sopra 60 € (dieci e otto), incapienza,
-  e la causa in una riga. 105 a debito, 70 a credito; i 39 oltre 28.000 € pagano in media 255,74 €.
-- **Fonti F43-F47, lette su Normattiva il 3 dicembre 2026:** l'art. 23 c. 3 DPR 600/1973 nel testo in vigore fino
-  al 31 dicembre 2026 (termine, incapienza, interesse dello 0,50% al mese), le dieci rate del cuneo (L. 207/2024,
-  art. 1 c. 7), le otto del trattamento integrativo; dal 2027 la regola passa al testo unico versamenti e
-  riscossione e l'ulteriore detrazione è abrogata dal D.lgs. 117/2026, con gli articoli nuovi segnati da
-  verificare. Scelte S13 e S14.
-- **Guida operativa: dicembre** (calendario da ottobre a gennaio, come leggere il risultato, le domande del
-  dipendente), il [metodo](docs/conguaglio.md) e la versione inglese di guida e metodo in `docs/en/`.
-- **Template**, prima in italiano poi in inglese: richiesta dei dati, avviso del conguaglio, checklist di chiusura
-  dell'anno, scelta per l'incapienza.
-- **Il brief di una pagina** (`deliverables/brief.pdf`): cinque decisioni, ogni numero dal rapporto; un test
-  controlla che il PDF venga dall'HTML attuale e stia in una pagina.
+- **December's year-end adjustment** (`src/conguaglio.py`, report section 7, `report/conguaglio.csv`): C21's
+  calculation rerun on 31 December for the 177 employees of the whole year. For each one, the income tax to withhold
+  or refund, the tax-wedge and integrative payments to pay or recover, the instalments of recoveries above €60 (ten
+  and eight), insufficient pay, and the cause in one line. 105 owe, 70 are owed; the 39 earning over €28,000 owe
+  €255.74 on average.
+- **Sources F43-F47, read on Normattiva on 3 December 2026:** Art. 23(3) of DPR 600/1973 as in force until 31 December
+  2026 (deadline, insufficient pay, interest of 0.50% a month), the ten instalments of the tax-wedge payment
+  (L. 207/2024, Art. 1(7)), the eight of the integrative payment; from 2027 the rule moves to the consolidated act on
+  payments and collection, and the further credit is repealed by D.lgs. 117/2026, with the new articles marked as to
+  be verified. Choices S13 and S14.
+- **The runbook covers December** (a calendar from October to January, how to read the result, the employee's
+  questions), with the [method](docs/conguaglio.md) and an English version of runbook and method in `docs/en/`.
+- **Templates**, Italian first and then English: data request, adjustment notice, year-end close checklist,
+  insufficient-pay election.
+- **The one-page brief** (`deliverables/brief.pdf`): five decisions, every number from the report; a test checks that
+  the PDF comes from the current HTML and fits one page.
+- **Three new sheets in the spreadsheet:** Anno (the flags of the twelve months and the nine configuration errors,
+  with the share flagged and the months of delay in formulas), Ponte (employer and employee pension contributions,
+  severance at constant pay, the extract for the transparency kit and the mean gaps by client with AVERAGEIFS) and
+  Scadenze (how long each parameter holds, against the month in Parametri). 1,789 values reconciled with Python.
+- **C23 Pay in lieu of notice:** at leaving, the days missing from the agreement's notice times the year's pay / 12 /
+  30, 13th and 14th month accruals included (F42, D39); paid by the employer on dismissal, withheld from the employee
+  on resignation, with a minus sign. New column `indennita_preavviso`; C14 now flags short notice only when the payment
+  is missing. Four new leavers, two with an error: 69 errors found out of 69, no false alarms. In the spreadsheet,
+  columns ED-EF (1,741 values reconciled, up from 1,682); the browser tool checked on 3,991 values (up from 3,909).
+- **A whole year, January-December 2026** (`src/anno.py`, report section 5): the employees on record from their hiring
+  month to December, 2,102 monthly payslips and 332 for the 14th and 13th month, with each rise in the minimums in the
+  month it takes effect, seniority steps, holidays, leave hours, overtime and four legitimate events. No flags;
+  without the event on record, C10 flags all four.
+- **Nine configuration errors of the payroll software**, recomputed downstream as the software would: the six rule
+  errors are flagged from their first month and in every month after; of the three in personnel records, a wrong grade
+  from the hiring date is seen by no check, and part-time or a supplement changed without a letter are seen by C10
+  once. Results in `report/anno_errori.csv` and `report/anno_mesi.csv`.
+- **The bridge to the other tools** (`src/ponte.py`, report section 6): every payslip item has its nature under the pay
+  transparency Directive (fixed and continuing, variable, excluded); the year becomes an extract in the transparency
+  kit's format (`data/ponte/estratto_ptk.csv`), on which the kit's own code, at the pinned commit, recomputes the same
+  Article 9 gaps in CI (`tools/ptk_indicatori.py`). Gaps by category with the agreement's grades. INPS and severance
+  compared with workforce-cost-model's config.py, copied at a pinned checksum.
+- **Sources at the closed month, October 2026** (`src/fonti.py`, report section 9): how long every dated parameter
+  holds, with its source and the day it was read; a test stops the pipeline if one does not cover the month checked or
+  a month of the year.
+- **The date of the last reading and the notice** "not a certification, and not legal advice" on the README, the
+  report and the browser tool, held together by `tests/test_notice.py`.
 
-- **Tre fogli nuovi nel foglio di calcolo:** Anno (le segnalazioni dei dodici mesi e i nove errori di
-  configurazione, con quota segnalata e mesi di ritardo in formula), Ponte (IVS di datore e dipendente, TFR a
-  retribuzione costante, l'estratto per il kit della trasparenza e i divari medi per cliente con AVERAGEIFS) e
-  Scadenze (fino a quando vale ogni parametro, contro il mese dei Parametri). 1.789 valori riconciliati con Python.
+### Changed
 
-- **C23 Indennità sostitutiva del preavviso:** alla cessazione, i giorni che mancano al preavviso del CCNL per la
-  retribuzione dell'anno / 12 / 30, ratei di tredicesima e quattordicesima compresi (F42, D39); pagata dal datore nel
-  licenziamento, trattenuta al dipendente nelle dimissioni, con il segno meno. Nuova colonna `indennita_preavviso`;
-  C14 ora segnala il preavviso corto solo quando l'indennità manca. Quattro uscite nuove, due con un errore: trovati 69
-  errori su 69, nessun falso allarme. Nel foglio le colonne ED-EF (1.741 valori riconciliati, erano 1.682); lo
-  strumento nel browser verificato su 3.991 valori (erano 3.909).
-
-- **Un anno intero, gennaio-dicembre 2026** (`src/anno.py`, sezione 5 del rapporto): i dipendenti dell'anagrafica
-  dal mese di assunzione a dicembre, 2.102 cedolini mensili e 332 di quattordicesima e tredicesima, con le tranche dei
-  minimi nel mese in cui entrano in vigore, scatti, ferie, permessi, straordinari e quattro eventi legittimi. Nessuna
-  segnalazione; senza l'evento registrato, i quattro eventi li segnala C10.
-- **Nove errori di configurazione del software paghe**, ricalcolati a cascata come farebbe il software: i sei di
-  regola sono segnalati dal primo mese e in ogni mese dopo; dei tre di anagrafica, il livello sbagliato
-  dall'assunzione non lo vede nessun controllo, part-time e superminimo cambiati senza lettera li vede C10 una volta
-  sola. Risultati in `report/anno_errori.csv` e `report/anno_mesi.csv`.
-
-- **Il ponte con gli altri strumenti** (`src/ponte.py`, sezione 6 del rapporto): ogni voce del cedolino ha la sua
-  natura per la direttiva sulla trasparenza retributiva (fissa e continuativa, variabile, esclusa); l'anno diventa un
-  estratto nel formato del kit della trasparenza (`data/ponte/estratto_ptk.csv`), su cui il codice del kit, al commit
-  fissato, ricalcola nella CI gli stessi divari dell'articolo 9 (`tools/ptk_indicatori.py`). Divari per categoria
-  con i livelli del CCNL. INPS e TFR confrontati con il config.py di workforce-cost-model copiato a checksum fissato.
-
-- **Le fonti al mese chiuso, ottobre 2026** (`src/fonti.py`, sezione 8 del rapporto, ora 9): fino a quando vale ogni
-  parametro con una data, con la fonte e il giorno della lettura; un test ferma la pipeline se un parametro non copre
-  il mese controllato o un mese dell'anno.
-
-### Cambiato
-
-- **Indici FOI di tutto il 2026, da gennaio a ottobre,** dalla tavola ISTAT letta il 25 novembre 2026 e copiata in
-  `data/source/istat_foi.csv` (prima solo agosto e settembre): C19 controlla il TFR liquidato in ogni mese chiuso
-  dell'anno. Prima fascia pensionabile 2026 riletta sulla circolare INPS n. 6/2026.
-- **I controlli valgono per un mese qualsiasi:** `controlli.esegui` e `attesi` prendono il mese del cedolino, e il
-  minimo atteso è quello della tranche in vigore nel mese (`regole.colonna_in_vigore`), non più la colonna fissa di
-  settembre 2026. Per agosto e settembre 2026 il risultato non cambia.
+- **ISTAT's FOI index for all of 2026, January to October,** from the table read on 25 November 2026 and copied in
+  `data/source/istat_foi.csv` (August and September only, before): C19 checks the severance paid in every closed month
+  of the year. The first pensionable band for 2026 reread in INPS circular 6/2026.
+- **The checks hold for any month:** `controlli.esegui` and `attesi` take the payslip's month, and the expected minimum
+  is that of the tranche in force in the month (`regole.colonna_in_vigore`), no longer September 2026's fixed column.
+  The result for August and September 2026 does not change.
+- **Changelog, security policy, architecture and roadmap are in English.** The documents payroll staff in Italy work
+  from stay in Italian, with an English runbook.
 
 ## [2.2.0] - 2026-11-09
 
-### Aggiunto
+### Added
 
-- **Tre CCNL in più, uno per cliente:** Metalmeccanico industria (Federmeccanica-Assistal, cliente D), Turismo,
-  pubblici esercizi (Fipe, cliente E), Logistica, trasporto merci e spedizione (Confetra, cliente F), con le tabelle
-  dei minimi e le regole lette nei testi delle parti firmatarie e all'archivio CNEL (F30-F40). Per ciascuno: minimi,
-  scatti (periodo e numero), mensilità, regola della frazione di mese per i ratei, quattordicesima senza scatti nel
-  Turismo, ferie, permessi, preavviso, quota giornaliera, indennità INPS di malattia e carenza.
-- **C22 Integrazione del datore di lavoro:** nel mese di malattia o maternità, sul netto nel Terziario (il netto non
-  sta sotto la quota garantita del netto normale, con contributi e IRPEF di C03 e C20) e nella maternità del Turismo;
-  sul lordo nel Metalmeccanico e nella Logistica (D33).
-- Diciotto errori inseriti nei clienti nuovi, quasi tutti regole di un altro contratto applicate per sbaglio, e uno
-  nel Terziario (integrazione non pagata). Trovati 67 su 67, senza falsi allarmi.
-- Foglio: tabella unica dei quattro CCNL con chiave `ccnl|livello`, una riga di regole per CCNL, il CCNL di ogni
-  cliente nei Parametri; colonne DS-EC; 1.682 valori riconciliati (erano 983). Strumento nel browser: la scelta del
-  CCNL per i file dell'utente e le stesse regole, verificate su 3.909 valori (erano 2.898).
+- **Three more agreements, one per client:** Metalmeccanico for engineering industry (Federmeccanica-Assistal, client
+  D), Turismo for bars and restaurants (Fipe, client E), Logistica for freight and forwarding (Confetra, client F),
+  with the minimum tables and the rules read in the signatories' texts and in the CNEL archive (F30-F40). For each:
+  minimums, seniority steps (period and number), monthly payments, the part-month rule for accruals, a 14th month
+  without steps in Turismo, holidays, leave hours, notice, daily rate, INPS sick pay and waiting days.
+- **C22 Employer's top-up:** in a month of sickness or maternity, on net pay in the Terziario (the net does not fall
+  below the guaranteed share of the normal net, with C03's contributions and C20's income tax) and in Turismo's
+  maternity; on gross pay in the Metalmeccanico and Logistica (D33).
+- Eighteen errors planted in the new clients, almost all another agreement's rules applied by mistake, and one in the
+  Terziario (top-up not paid). 67 found out of 67, with no false alarms.
+- Spreadsheet: a single table of the four CCNLs keyed by `ccnl|livello`, one row of rules per CCNL, each client's CCNL
+  in Parametri; columns DS-EC; 1,682 values reconciled (up from 983). Browser tool: a choice of CCNL for the user's
+  files and the same rules, checked on 3,909 values (up from 2,898).
 
-### Cambiato
+### Changed
 
-- **Il mese di un'assenza è un cedolino vero:** la retribuzione dei giorni assenti si toglie in giorni di calendario;
-  indennità INPS, carenza e integrazione entrano nel lordo; l'imponibile contributivo esclude le indennità INPS (F41,
-  D31). Prima le indennità erano voci a parte sopra la retribuzione piena (D22, superata).
-- La carenza si paga sulla stessa misura giornaliera della retribuzione tolta (mensile / giorni del mese).
-- Un'impresa industriale non versa al FIS (F31): l'aliquota del cliente D è IVS più CIGS.
-- La tranche di novembre 2026 riguarda solo i clienti del Terziario; gli altri CCNL hanno la prossima nel 2027.
+- **The month of an absence is a real payslip:** pay for the days absent is taken off in calendar days; INPS pay,
+  waiting days and top-up go into gross; the contribution base leaves out INPS pay (F41, D31). Before, the allowances
+  were separate items on top of full pay (D22, superseded).
+- Waiting days are paid at the same daily rate as the pay taken off (monthly / days in the month).
+- An industrial firm does not pay into the FIS (F31): client D's rate is pensions plus CIGS.
+- November 2026's rise concerns only the Terziario clients; the other agreements have theirs in 2027.
 
-### Corretto
+### Fixed
 
-- **Strumento nel browser:** la pagina non aveva i campi delle colonne IRPEF della v2.1 (somma del cuneo, trattamento
-  integrativo, dati del conguaglio), e le scartava leggendo il file: C20 e C21 tacevano, e il netto atteso di C06 non
-  sommava il cuneo. I campi ci sono, con quelli nuovi della v2.2, e un test verifica che ogni colonna di
-  `cedolini.csv` abbia il suo campo. Il controllo del JavaScript non lo vedeva perché passa i dati senza la pagina.
+- **Browser tool:** the page lacked the fields for v2.1's income tax columns (tax-wedge payment, integrative payment,
+  adjustment data) and dropped them when reading the file: C20 and C21 stayed silent, and C06's expected net left out
+  the tax-wedge payment. The fields are there, with v2.2's new ones, and a test checks that every column of
+  `cedolini.csv` has its field. The JavaScript check did not see it because it passes the data without the page.
 
 ## [2.1.0] - 2026-11-08
 
-### Aggiunto
+### Added
 
-- **C20 IRPEF del mese:** le regole 2026 lette nei testi ufficiali su Normattiva. Scaglioni del 23%, 33% (L. 199/2025,
-  prima 35%) e 43% ragguagliati al mese, detrazione per lavoro dipendente (art. 13 TUIR), ulteriore detrazione e somma
-  del cuneo fiscale (L. 207/2024), trattamento integrativo (D.L. 3/2020) (F24-F28).
-- **C21 Conguaglio IRPEF alla cessazione:** imposta dell'anno sull'imponibile da gennaio, detrazioni e trattamento
-  integrativo rapportati ai giorni di lavoro, meno quanto trattenuto o erogato nei mesi prima (F29).
-- Colonne `bonus_cuneo` e `trattamento_integrativo` in ogni cedolino; per chi esce, imponibile fiscale dell'anno,
-  giorni di lavoro e somme dei mesi prima. Il netto somma le due voci del cuneo.
-- Cinque errori inseriti: tabella del 2025, ulteriore detrazione non applicata, somma del cuneo non erogata, due
-  conguagli sbagliati. Trovati 49 su 49, senza falsi allarmi.
-- Foglio: parametri IRPEF con la fonte, colonne CY-DR, 983 valori riconciliati (erano 737). Strumento nel browser: le
-  stesse regole in JavaScript, verificate su 2.898 valori (erano 2.593).
+- **C20 Income tax of the month:** the 2026 rules read in the official texts on Normattiva. Bands of 23%, 33%
+  (L. 199/2025, 35% before) and 43% scaled to the month, the employee credit (Art. 13 TUIR), the further credit and the
+  tax-wedge payment (L. 207/2024), the integrative payment (D.L. 3/2020) (F24-F28).
+- **C21 Income tax adjustment at leaving:** the year's tax on taxable pay since January, credits and integrative payment
+  in proportion to days worked, minus what was withheld or paid in earlier months (F29).
+- Columns `bonus_cuneo` and `trattamento_integrativo` in every payslip; for leavers, the year's taxable pay, days
+  worked and the sums of earlier months. Net pay adds the two tax-wedge items.
+- Five planted errors: 2025's table, the further credit not applied, the tax-wedge payment not paid, two wrong
+  adjustments. 49 found out of 49, with no false alarms.
+- Spreadsheet: income tax parameters with their source, columns CY-DR, 983 values reconciled (up from 737). Browser
+  tool: the same rules in JavaScript, checked on 2,898 values (up from 2,593).
 
-### Cambiato
+### Changed
 
-- L'IRPEF dei dati di esempio è calcolata con le regole, non più sintetica (D26). Le scelte S08-S11 dicono come il mese
-  stima il reddito dell'anno e ripartisce le detrazioni.
-- L'integrazione aziendale di malattia e maternità sul netto resta fuori (D21, aggiornata): servono cedolini che
-  riducano la retribuzione dei giorni di assenza, previsti con i prossimi CCNL.
+- Income tax in the example data is computed with the rules, no longer synthetic (D26). Choices S08-S11 say how the
+  month estimates the year's income and spreads the credits.
+- The employer's top-up of sickness and maternity on net pay stays out (D21, updated): it needs payslips that reduce
+  pay for the days absent, planned with the next agreements.
 
 ## [2.0.0] - 2026-11-06
 
-### Aggiunto
+### Added
 
-- **C15 Indennità di malattia INPS:** 50% dal 4° al 20° giorno e 66,66% dal 21° al 180°, sulla retribuzione del mese
-  prima × 14/12 / 30 (INPS, circ. 94/2009). **C16 Carenza:** integrazione dei primi 3 giorni per numero dell'evento
-  nell'anno, con le esenzioni del CCNL. **C17 Indennità di maternità INPS:** 80% della stessa base.
-- **C18 Permessi:** riduzione d'orario (72 o 56 ore) ed ex festività (32 ore) per dodicesimi, in proporzione al
-  part-time, con la regola dei 2 e 4 anni per chi è entrato dopo il 1° marzo 2011.
-- **C19 TFR liquidato:** fondo al 31 dicembre rivalutato con l'indice ISTAT FOI (coefficiente ricostruito al sesto
-  decimale, il mese conta dal 15), imposta sostitutiva del 17%, quote dell'anno meno lo 0,50%.
-- Nel foglio: la tabella **Clienti** con la posizione INPS di ciascuno, gli indici FOI, le colonne BQ-CX; nel
-  browser: i dipendenti medi del semestre e quelli in forza al posto dell'aliquota.
-- 44 errori inseriti (erano 35), tutti trovati, nessun falso allarme; 737 valori riconciliati nel foglio, 2.593 nel
+- **C15 INPS sick pay:** 50% from day 4 to 20 and 66.66% from day 21 to 180, on the previous month's pay × 14/12 / 30
+  (INPS, circ. 94/2009). **C16 Waiting days:** the top-up of the first 3 days by number of the event in the year, with
+  the agreement's exemptions. **C17 INPS maternity pay:** 80% of the same base.
+- **C18 Leave hours:** reduced working time (72 or 56 hours) and former public holidays (32 hours) by twelfths, in
+  proportion to part-time, with the 2- and 4-year rule for those hired after 1 March 2011.
+- **C19 Severance paid:** the fund at 31 December revalued with ISTAT's FOI index (coefficient rebuilt to the sixth
+  decimal, the month counts from the 15th), substitute tax of 17%, the year's accruals minus 0.50%.
+- In the spreadsheet: the **Clienti** table with each client's INPS position, the FOI indices, columns BQ-CX; in the
+  browser: the half-year's average headcount and today's headcount in place of the rate.
+- 44 planted errors (up from 35), all found, no false alarms; 737 values reconciled in the spreadsheet, 2,593 in the
   browser.
 
-### Cambiato
+### Changed
 
-- **C03 Contributi INPS** usa l'aliquota della posizione: IVS 9,19%, CIGS 0,30% oltre 15 dipendenti di media nel
-  semestre, un terzo del FIS, più l'1% oltre la prima fascia pensionabile (4.685 € al mese nel 2026). L'aliquota
-  unica del 9,19% sottostimava i contributi di quasi tutti i dipendenti di esempio, e l'errore inserito prima
-  (9,49%) era più vicino al vero del valore corretto.
-- Il rilevatore statistico confronta ogni cedolino con quelli dello stesso cliente (D23).
+- **C03 INPS contributions** uses the position's rate: pensions 9.19%, CIGS 0.30% above 15 employees on average in the
+  half-year, a third of the FIS, plus 1% above the first pensionable band (€4,685 a month in 2026). The single 9.19%
+  rate understated the contributions of almost every example employee, and the error planted before (9.49%) was closer
+  to the truth than the correct value.
+- The statistical detector compares each payslip with those of the same client (D23).
 
-### Corretto
+### Fixed
 
-- Le fonti del CCNL: la sintesi Filcams usata finora è del rinnovo 2011-2013. Ora è dichiarato in `docs/fonti.md`,
-  con gli articoli cambiati dal rinnovo 2024 secondo la circolare Confcommercio n. 16/2024.
+- The agreement's sources: the Filcams summary used so far is of the 2011-2013 renewal. This is now stated in
+  `docs/fonti.md`, with the articles the 2024 renewal changed according to Confcommercio's circular 16/2024.
 
 ## [1.3.1] - 2026-10-23
 
-### Corretto
+### Fixed
 
-- **Foglio:** il livello si cerca come testo, così un livello incollato come numero non spegne più C01, C02 e C14;
-  un livello che non è nel CCNL è un ERRORE di C01, come in Python.
-- **C11 e C12** contano allo stesso modo i dodicesimi di chi lascia prima del 15 (D20); **C12** non segnala più la
-  quattordicesima pagata a luglio (D19). Le indicazioni su cosa fare dicono se pagare o recuperare, e per il
-  preavviso distinguono dimissioni e licenziamento.
-- **Strumento nel browser:** i decimali si riconoscono dai numeri, non dal separatore del CSV; matricole lette
-  come numero e come testo coincidono; part-time in percentuale ("100", "50%"); mesi scritti come 01/09/2026,
-  202609 o «settembre 2026»; date impossibili rifiutate; un avviso per le righe con il mese illeggibile.
-- Un'uscita corretta a metà mese nei dati di esempio: 580 valori riconciliati nel foglio, 2.219 nel browser.
+- **Spreadsheet:** the grade is looked up as text, so a grade pasted as a number no longer switches off C01, C02 and
+  C14; a grade that is not in the CCNL is a C01 ERRORE, as in Python.
+- **C11 and C12** count the twelfths of those who leave before the 15th in the same way (D20); **C12** no longer flags
+  the 14th month paid in July (D19). The advice on what to do says whether to pay or recover, and for notice it tells
+  resignation from dismissal.
+- **Browser tool:** decimals are recognised from the numbers, not from the CSV separator; employee numbers read as a
+  number and as text match; part-time as a percentage ("100", "50%"); months written as 01/09/2026, 202609 or
+  "settembre 2026"; impossible dates refused; a warning for rows whose month cannot be read.
+- A correct mid-month leaver in the example data: 580 values reconciled in the spreadsheet, 2,219 in the browser.
 
 ## [1.3.0] - 2026-10-23
 
-### Aggiunto
+### Added
 
-- **C12, tredicesima e quattordicesima pagate**: retribuzione mensile per i dodicesimi maturati, a dicembre dai ratei
-  e alla cessazione fino alla data di uscita (fonte F11).
-- **C13, ferie non godute**: alla cessazione, 1/26 della retribuzione mensile per giorno di residuo (fonte F12).
-- **C14, preavviso**: giorni di calendario almeno pari al minimo del CCNL per livello, anni di servizio e tipo di
-  recesso (fonte F13).
-- Sei colonne facoltative per chi lascia, nello script, nel foglio (AZ-BE) e nello strumento nel browser, che le
-  abbina da sole quando hanno nomi comuni. Cinque cessazioni nei dati di esempio, tre con un errore inserito.
-- Strumento nel browser: file Excel (.xlsx) oltre ai CSV, abbinamento guidato delle colonne, esito scaricabile in
-  Excel e stampabile, italiano e inglese.
-- [Catalogo dei controlli](docs/catalogo-controlli.md): una scheda per controllo, generata da codice, foglio e
-  segnalazioni, con un test che lo tiene aggiornato.
-- [Guida operativa](docs/guida-operativa.md): la procedura mensile del team paghe, con ruoli e criteri di rilascio.
-- [Architettura](docs/architettura.md): come restano uguali le tre versioni, come si aggiunge un controllo.
-- Il rapporto online conta le visite con GoatCounter, senza cookie; lo strumento nel browser no.
+- **C12, 13th and 14th month paid**: monthly pay times the twelfths earned, in December from the accruals and at
+  leaving up to the leaving date (source F11).
+- **C13, untaken holiday**: at leaving, 1/26 of monthly pay per day of balance (source F12).
+- **C14, notice**: calendar days at least equal to the agreement's minimum for grade, years of service and who ends the
+  contract (source F13).
+- Six optional columns for leavers, in the script, the spreadsheet (AZ-BE) and the browser tool, which matches them by
+  itself when they have common names. Five leavers in the example data, three with a planted error.
+- Browser tool: Excel files (.xlsx) as well as CSV, guided column matching, results to download in Excel and print,
+  Italian and English.
+- [Catalogue of checks](docs/catalogo-controlli.md): one card per check, generated from code, spreadsheet and flags,
+  with a test that keeps it current.
+- [Runbook](docs/guida-operativa.md): the payroll team's monthly procedure, with roles and release criteria.
+- [Architecture](docs/architecture.md): how the three versions stay equal, how to add a check.
+- The online report counts visits with GoatCounter, without cookies; the browser tool does not.
 
-### Cambiato
+### Changed
 
-- La descrizione di C01 nomina anche gli altri elementi del minimo.
-- La tranche di novembre esclude chi lascia prima del 1° novembre: nello script, nel foglio e nel browser.
-- Il confronto con il rilevatore statistico dice che segnala tutti i cedolini di uscita, giusti o sbagliati.
+- C01's description also names the other elements of the minimum.
+- November's rise leaves out those who leave before 1 November: in the script, the spreadsheet and the browser.
+- The comparison with the statistical detector says that it flags every leaver's payslip, right or wrong.
 
 ## [1.2.0] - 2026-10-12
 
-### Aggiunto
+### Added
 
-- **C11, ratei di tredicesima e quattordicesima**: dodicesimi da gennaio e da luglio, il mese di assunzione intero
-  se ha almeno 15 giorni (fonte F11). Colonne facoltative.
+- **C11, 13th and 14th month accruals**: twelfths from January and from July, the hiring month counted whole if it has
+  at least 15 days (source F11). Optional columns.
 
-### Corretto
+### Fixed
 
-- I file modello dello strumento nel browser riportavano i contributi di prima della correzione INPS: ora sono
-  generati dai dati.
+- The browser tool's template files still carried the contributions from before the INPS correction: they are now
+  generated from the data.
 
 ## [1.1.0] - 2026-10-09
 
-### Corretto
+### Fixed
 
-- **Minimi ricostruiti dalla circolare Confcommercio** del 29 marzo 2024: ai Quadri mancavano 260,76 € di altri
-  elementi; contingenza di Quadri, 1° e 2° livello sbagliata di 1-2 centesimi.
-- **Contributi INPS sull'imponibile arrotondato all'euro** (fonte F10, documento tecnico UniEmens).
-- Totali e differenze arrotondati come ROUND di Excel in tutte e tre le versioni.
+- **Minimums rebuilt from Confcommercio's circular** of 29 March 2024: Quadri lacked €260.76 of other elements; the
+  cost-of-living allowance of Quadri, 1st and 2nd grade was off by 1-2 cents.
+- **INPS contributions on the base rounded to the euro** (source F10, UniEmens technical document).
+- Totals and differences rounded like Excel's ROUND in all three versions.
 
-### Aggiunto
+### Added
 
-- Registro delle decisioni e dizionario dei dati; stile, tipi e copertura dei test nella CI.
+- Register of decisions and data dictionary; style, types and test coverage in CI.
 
 ## [1.0.0] - 2026-10-09
 
-Prima versione completa: dieci controlli (C01-C10), la tranche di novembre 2026, il foglio con formule vive e lo
-strumento nel browser.
+First complete version: ten checks (C01-C10), November 2026's rise in the minimums, the spreadsheet with live formulas
+and the browser tool.
 
-[Non rilasciato]: https://github.com/D0M3N1C0X/controlli-cedolini/compare/v1.3.1...HEAD
+[2.3.0]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v2.3.0
 [1.3.1]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v1.3.1
 [1.3.0]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v1.3.0
 [1.2.0]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v1.2.0

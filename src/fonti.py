@@ -15,6 +15,7 @@ import regole as R
 
 ULTIMO_MESE_CHIUSO = "2026-10"          # il mese chiuso più recente al giorno della lettura
 LETTURA = "2026-11-25"
+ULTIMA_VERIFICA = "2026-12-03"          # l'ultima rilettura registrata in docs/fonti.md
 FOI_ISTAT = C.DATA / "source" / "istat_foi.csv"
 RINNOVO = "9999-12"                     # i minimi valgono fino al prossimo rinnovo, che non ha una data
 

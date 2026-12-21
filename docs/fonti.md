@@ -6,8 +6,8 @@ lette il **6 novembre 2026**, quelle fiscali F24-F29 l'**8 novembre 2026** su No
 **ottobre 2026**, il **25 novembre 2026**: la serie FOI di tutto il 2026 dalla tavola ISTAT (F20) e la prima fascia
 pensionabile dalla circolare INPS (F15). Le regole del conguaglio di fine anno (F43-F47) lette il **3 dicembre 2026**
 su Normattiva, nel testo in vigore al 31 dicembre 2026 e in quello dal 1° gennaio 2027. Fino a quando vale ogni
-parametro con una data è in `src/fonti.py` e nella sezione 9 del rapporto; un test ferma la pipeline se un parametro non copre il mese controllato. Non è consulenza
-del lavoro.
+parametro con una data è in `src/fonti.py` e nella sezione 9 del rapporto; un test ferma la pipeline se un parametro non copre il mese controllato. Non è una certificazione
+né un parere legale.
 
 **Stato**
 

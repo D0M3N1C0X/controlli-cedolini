@@ -119,7 +119,7 @@ footer.colophon{max-width:44rem; margin:3.5rem auto 0; padding-top:1.25rem; bord
 
 COLOPHON = ('<footer class="colophon">Generato da <code>report/rapporto.md</code> con '
             '<code>python3 src/run_all.py</code>. Clienti e dipendenti inventati, minimi del CCNL reali. '
-            'Non è consulenza del lavoro. Codice: <a href="https://github.com/D0M3N1C0X/controlli-cedolini">'
+            'Regole lette alla fonte dal 6 ottobre al 3 dicembre 2026. Non è una certificazione né un parere legale. Codice: <a href="https://github.com/D0M3N1C0X/controlli-cedolini">'
             'controlli-cedolini</a>.</footer>')
 
 PILLS = {"alta": "flag", "media": "warn", "ERRORE": "flag", "OK": "ok", "Da correggere": "flag"}

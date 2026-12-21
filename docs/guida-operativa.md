@@ -128,4 +128,4 @@ del [rapporto](../report/rapporto.md).
 
 Succede: una regola può non coprire un caso, o la fonte può essere cambiata. In quel caso non si forza il
 cedolino per far tornare il controllo. Si annota il caso nel registro, si verifica la regola in [fonti.md](fonti.md)
-e, se serve, si corregge la regola: come si fa è in [architettura.md](architettura.md).
+e, se serve, si corregge la regola: come si fa è in [architecture.md](architecture.md).
