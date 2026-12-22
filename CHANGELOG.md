@@ -48,6 +48,8 @@ What comes next is in [docs/roadmap.md](docs/roadmap.md).
 - **Sources at the closed month, October 2026** (`src/fonti.py`, report section 9): how long every dated parameter
   holds, with its source and the day it was read; a test stops the pipeline if one does not cover the month checked or
   a month of the year.
+- **A broken link on the site**: the report linked `ponte_categorie.csv`, which was never published with it.
+  `tools/check_site.py` now stops a publication with a link that leads nowhere.
 - **The date of the last reading and the notice** "not a certification, and not legal advice" on the README, the
   report and the browser tool, held together by `tests/test_notice.py`.
 
