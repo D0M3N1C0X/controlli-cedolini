@@ -29,6 +29,9 @@ with it.
 |---|---|---|
 | Spreadsheet against Python | the Riconciliazione sheet, `src/check_workbook.py` | 1,789 values in the sheet equal Python's, with the formulas computed twice: in Python with [excel-twin](https://github.com/D0M3N1C0X/excel-twin) in the tests, with LibreOffice in CI |
 | Browser against Python | `tests/js/check_controlli.mjs` | 4,889 equal values on 27 monthly runs over a year of payslips and on nine cases altered at random (sick pay, waiting days, leave hours and severance included), on the edge cases of accruals and leavers and on CSV files in the Italian format |
+| Incomplete exports | `tests/js/check_incompleti.mjs` | The example data with one column missing at a time, or one unreadable value: the checks never stop, never invent a flag, and say which check was not done and why |
+| The page's modules | `tests/js/check_moduli.mjs` | Exports with one row per pay item give the same flags, each client's agreement is recognised, saved work comes back and holds no amounts or tax codes |
+| The page in a browser | `tests/js/check_pagina.mjs`, CI job "page" | The whole path in Chromium: example, notes found again, phone width, offline, and no request to any other site |
 | Planted errors | `tests/test_controlli.py` | Every error recorded in `data/errori_inseriti.csv` is found, and no other payslip is flagged |
 | README figures | `tests/test_readme.py` | Every number quoted in the README is the one the code gives today |
 | Documents | `tests/test_docs.py` | Data dictionary and catalogue complete and current |
@@ -70,3 +73,17 @@ At every renewal of a CCNL:
 For a new CCNL: a table in `data/`, an entry in `config.CCNL` with the rules that differ (the structure is the one the
 existing four share) and the client's CCNL in `config.CLIENTI`. The spreadsheet and the browser tool read the rules
 from there: if a new rule does not fit the structure, it has to be written in all three engines (D28).
+
+## The browser tool's files
+
+| File in `web/` | What it does |
+|---|---|
+| `controlli.js` | The checks, equal to Python's; which columns each one needs, and why one was not done |
+| `campi.js`, `voci.js` | The columns and the names payroll exports give them; exports with one row per pay item |
+| `clienti.js` | Each client's agreement and headcount: proposed from the file, remembered once confirmed |
+| `lavoro.js` | The state and note of each flag, in the browser's own storage, and the file to hand them to a colleague |
+| `app.js`, `lingua.js`, `stile.css` | The page, its texts in Italian and English, its look |
+| `sw.js` | The copy that opens without a network; payslips never go through it |
+
+`design/` is shared with the other tools of the portfolio. The page's security policy, in `index.html`, allows no
+connection to other sites and no code written inside the page.

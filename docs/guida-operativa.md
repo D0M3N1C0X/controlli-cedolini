@@ -42,20 +42,23 @@ anche. Cosa controlla ogni controllo è nel [catalogo](catalogo-controlli.md).
 di livello o di part-time. Ogni cambio vero va scritto nella colonna `evento` del cedolino. Senza, C07 e C10 lo
 segnalano: è il loro mestiere.
 
-**2. L'export.** Dal software paghe: i cedolini del mese e quelli del mese prima, con le colonne del
-[modello](https://d0m3n1c0x.github.io/controlli-cedolini/strumento/modello_cedolini.csv); l'F24 del mese, con
-ritenute 1001 e contributi per cliente. I ratei di tredicesima e quattordicesima sono facoltativi: senza, C11 non
-si applica. Per chi lascia, l'evento `cessazione` con data, tipo (dimissioni o licenziamento), giorni di preavviso,
-mensilità aggiuntive e ferie non godute pagate: senza queste colonne, C12-C14 non si applicano e il cedolino di
-uscita non quadra in C06, perché il lordo comprende importi che il file non riporta. Assenze, permessi e TFR
-liquidato sono colonne facoltative anche loro: malattia (date, numero dell'evento nell'anno, esenzione, indennità
-INPS, carenza pagata), maternità (date e indennità INPS), ore di permesso maturate, godute e residue, e per chi lascia
-fondo TFR al 31 dicembre, quote e imponibile dell'anno, TFR liquidato; per l'IRPEF somma del cuneo e trattamento integrativo, e all'uscita i dati del conguaglio. Senza, C15-C21 non si applicano.
+**2. L'export.** Dal software paghe: i cedolini del mese e quelli del mese prima (nello stesso file o in due), una
+riga per cedolino o una riga per voce di paga, e l'F24 del mese con ritenute 1001 e contributi per cliente. Allo
+strumento basta la matricola: ogni colonna in più fa fare più controlli, e la tabella "Cosa è stato controllato" dice
+quali mancano e perché. L'elenco completo delle colonne è nel
+[modello](https://d0m3n1c0x.github.io/controlli-cedolini/strumento/modello_cedolini.csv). Tre avvertenze:
+
+- **Chi lascia:** servono data e tipo di cessazione, giorni di preavviso e le voci pagate all'uscita. Senza la data di
+  cessazione, il cedolino di chi esce può dare una segnalazione in C11, C12 o C20 anche se è giusto.
+- **Le voci nel lordo** (tredicesima, malattia, integrazioni, cuneo): se il file non le riporta, C06 non torna sui
+  cedolini che le hanno. La segnalazione dice quali colonne mancano.
+- **Operai e apprendisti:** includere la colonna della qualifica. Senza, vengono controllati con le regole degli impiegati.
 
 **Prima del primo mese, per ogni cliente:** la media dei dipendenti nel semestre di riferimento, dalla posizione
 INPS, e i dipendenti in forza. La prima decide CIGS e FIS (C03), i secondi le ore di riduzione d'orario (C18).
 
-**3. I controlli.** Nello strumento: caricare i due file e premere "Esegui i controlli". Nel foglio: incollare i
+**3. I controlli.** Nello strumento: caricare i file, rivedere le colonne e i clienti (contratto e media dei
+dipendenti), premere "Controlla i cedolini". Nel foglio: incollare i
 cedolini nel foglio Mese (colonne A-W, ratei in AU-AV, voci di chi lascia in AZ-BE, assenze, permessi e TFR in BQ-CF),
 quelli del mese prima nel foglio Mese precedente, l'F24 nel foglio F24; la posizione di ogni cliente nella tabella
 Clienti del foglio Parametri, e l'indice FOI del mese di ogni cessazione.
@@ -67,8 +70,14 @@ Clienti del foglio Parametri, e l'indice FOI del mese di ogni cessazione.
   decide.
 - **Un falso allarme si annota**, con il motivo: è il dato che serve per tarare soglie e regole.
 
+Nello strumento ogni segnalazione si apre, mostra i valori usati e si segna "Da correggere" o "Va bene così", con una
+nota. Stati e note restano nel browser di quel computer: per passarli al revisore si salvano in un file dalla sezione "Il
+tuo lavoro". "Copia la richiesta di correzione" prepara il testo per il cliente o per chi elabora i cedolini. Su un
+computer condiviso, a lavoro finito, premere "Cancella da questo browser".
+
 **5. Correzione e nuovo controllo.** Correggere nel software paghe, rifare l'export, rilanciare i controlli.
-Si ripete finché le segnalazioni ad alta priorità sono zero.
+Si ripete finché le segnalazioni ad alta priorità sono zero. Lo strumento dice quante ne sono sparite
+dall'ultimo controllo, e riapre quelle chiuse se gli importi sono cambiati.
 
 **6. Il rilascio.** Il revisore guarda il riepilogo per cliente e le note sulle segnalazioni medie rimaste. Criteri:
 

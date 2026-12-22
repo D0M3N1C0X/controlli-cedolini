@@ -57,6 +57,20 @@ jobs:
       - name: The browser tool's JavaScript reproduces Python
         run: node tests/js/check_controlli.mjs
 
+  page:
+    # The browser tool in a real browser: example, saved work, incomplete exports, one row per pay item, phone, offline.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - run: node tests/js/check_pagina.mjs
+
   workbook:
     # The full model, recalculated by a real spreadsheet engine and checked against pandas.
     runs-on: ubuntu-latest

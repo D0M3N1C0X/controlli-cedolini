@@ -3,128 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Controlli cedolini</title>
 <meta name="description" content="Ventitré controlli sui cedolini del mese, per quattro CCNL, nel browser: i file non lasciano il computer.">
+<meta name="theme-color" content="#0b5d4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5d4b'/%3E%3Cg fill='%237fe0be'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3Crect x='17' y='17' width='9' height='9' rx='2' fill='%23ff6a5e'/%3E%3C/svg%3E">
+<link rel="preload" href="design/fonts/cabin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="design/strumenti.css">
-<style>
-  .print-only { display: none; }
-  #risultati, #passo-colonne, #riepilogo-colonne { display: none; }
-  .s-drop .file { font-weight: 600; color: var(--good); }
-  .cosa { color: var(--ink-2); font-size: 14px; }
-  @media print { .print-only { display: block; margin-bottom: 16px; } #risultati { display: block !important; } }
-</style>
+<link rel="stylesheet" href="stile.css">
 </head>
 <body>
-<div class="s-page">
-  <div class="s-top">
-    <a class="s-brand" href="../" data-i18n="brand">Controlli cedolini</a>
-    <div class="s-lang" data-lang-switch role="group" aria-label="Lingua · Language">
-      <button type="button" data-lang="it">IT</button><button type="button" data-lang="en">EN</button>
-    </div>
-  </div>
-
-  <header class="s-hero">
-    <p class="s-eyebrow" data-i18n="eyebrow">Quattro CCNL · prima dell'invio al cliente</p>
-    <h1 data-i18n="title">Controlla i cedolini del mese</h1>
-    <p data-i18n="lead">Carica l'export del tuo software paghe: ventitré controlli ricalcolano ogni voce dalle regole del tuo CCNL (Terziario, Metalmeccanico, Turismo o Logistica) e ti dicono cosa correggere, prima che il cliente se ne accorga.</p>
-  </header>
-
-  <div class="s-privacy" role="note">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-    <span data-i18n="privacy">I tuoi file restano su questo computer: i controlli girano in questa pagina e niente viene inviato. Puoi verificarlo staccando la rete dopo che la pagina si è aperta.</span>
-  </div>
-
-  <section class="s-card" aria-labelledby="h-file">
-    <h2 id="h-file"><span class="s-step">1</span><span data-i18n="step1">I tuoi file</span></h2>
-    <p class="s-sub" data-i18n="step1sub">File Excel (.xlsx) o CSV, così come escono dal software paghe.</p>
-    <div class="s-drops">
-      <label class="s-drop" id="drop-mese">
-        <input type="file" id="file-mese" accept=".xlsx,.csv,text/csv">
-        <strong data-i18n="dropMese">Cedolini del mese</strong>
-        <span data-i18n="dropMeseSub">Obbligatorio · trascinalo qui o tocca per sceglierlo</span>
-        <span class="file" id="nome-mese"></span>
-      </label>
-      <label class="s-drop" id="drop-prima">
-        <input type="file" id="file-prima" accept=".xlsx,.csv,text/csv">
-        <strong data-i18n="dropPrima">Cedolini del mese prima</strong>
-        <span data-i18n="dropPrimaSub">Facoltativo · serve per ferie, variazioni del netto e anagrafica</span>
-        <span class="file" id="nome-prima"></span>
-      </label>
-      <label class="s-drop" id="drop-f24">
-        <input type="file" id="file-f24" accept=".xlsx,.csv,text/csv">
-        <strong data-i18n="dropF24">Deleghe F24</strong>
-        <span data-i18n="dropF24Sub">Facoltativo · per confrontare ritenute e contributi</span>
-        <span class="file" id="nome-f24"></span>
-      </label>
-    </div>
-    <div class="s-actions">
-      <button type="button" class="s-btn" id="esempio" data-i18n="esempio">Prova con i dati di esempio</button>
-      <span class="s-why"><span data-i18n="modelli">Modelli delle colonne:</span>
-        <a href="modello_cedolini.csv" download data-i18n="modelloCed">cedolini</a> ·
-        <a href="modello_f24.csv" download>F24</a></span>
-    </div>
-    <div class="s-msg is-error" id="errore" role="alert"></div>
-  </section>
-
-  <section class="s-card" id="passo-colonne" aria-labelledby="h-colonne">
-    <h2 id="h-colonne"><span class="s-step">2</span><span data-i18n="step2">Le colonne</span></h2>
-    <p class="s-sub" id="colonne-sub"></p>
-    <div id="riepilogo-colonne"><span class="s-pill is-ok" id="colonne-ok"></span>
-      <button type="button" class="s-btn is-small" id="mostra-colonne" data-i18n="modifica">Modifica</button></div>
-    <div class="s-map" id="mappa"></div>
-  </section>
-
-  <section class="s-card" aria-labelledby="h-imp">
-    <h2 id="h-imp"><span class="s-step">3</span><span data-i18n="step3">Le impostazioni</span></h2>
-    <div class="s-fields">
-      <div class="s-field"><label for="mese" data-i18n="mese">Mese da controllare</label>
-        <input type="month" id="mese"><small data-i18n="meseSub">Preso dal file, se c'è la colonna del mese.</small></div>
-      <div class="s-field"><label for="media" data-i18n="media">Dipendenti medi nel semestre</label>
-        <input type="number" id="media" step="0.1" min="0"><small data-i18n="mediaSub">Decide CIGS (oltre 15) e FIS (oltre 5) a carico del dipendente.</small></div>
-      <div class="s-field"><label for="dipendenti" data-i18n="dipendenti">Dipendenti in azienda</label>
-        <input type="number" id="dipendenti" step="1" min="0"><small data-i18n="dipendentiSub">Nel Terziario, oltre 15 la riduzione d'orario è di 72 ore l'anno invece di 56.</small></div>
-      <div class="s-field"><label for="ccnl" data-i18n="ccnl">CCNL</label>
-        <select class="s-select" id="ccnl"><option value="terziario">Terziario (Confcommercio)</option>
-          <option value="metalmeccanico">Metalmeccanico industria (Federmeccanica)</option>
-          <option value="turismo">Turismo, pubblici esercizi (Fipe)</option>
-          <option value="logistica">Logistica e trasporto merci (Confetra)</option></select>
-        <small data-i18n="ccnlSub">Il contratto dei cedolini: minimi, scatti, mensilità, preavviso, malattia e permessi.</small></div>
-      <div class="s-field"><label for="soglia" data-i18n="soglia">Variazione del netto da spiegare</label>
-        <input type="number" id="soglia" step="0.01" min="0" max="1"><small data-i18n="sogliaSub">0,20 vuol dire 20% in più o in meno del mese prima.</small></div>
-    </div>
-    <div class="s-actions">
-      <button type="button" class="s-btn is-primary" id="esegui" disabled data-i18n="esegui">Controlla i cedolini</button>
-    </div>
-  </section>
-
-  <section id="risultati" aria-live="polite">
-    <div class="print-only"><h2 data-i18n="stampaTitolo">Controllo dei cedolini</h2><p id="stampa-meta"></p></div>
-    <div class="s-kpis" id="kpis"></div>
-    <section class="s-card" aria-labelledby="h-segn">
-      <h2 id="h-segn"><span class="s-step">4</span><span data-i18n="step4">Cosa correggere</span></h2>
-      <div class="s-filters">
-        <select class="s-select" id="f-cliente" data-i18n-attr="aria-label:filtroCliente"></select>
-        <select class="s-select" id="f-controllo" data-i18n-attr="aria-label:filtroControllo"></select>
-        <button type="button" class="s-btn is-small" id="scarica-xlsx" data-i18n="scaricaXlsx">Scarica in Excel</button>
-        <button type="button" class="s-btn is-small" id="stampa" data-i18n="stampa">Stampa per il cliente</button>
+<header class="fascia" id="fascia">
+  <div class="largo">
+    <div class="s-top">
+      <a class="s-brand" href="../" data-i18n="brand">Controlli cedolini</a>
+      <div class="s-lang" data-lang-switch role="group" aria-label="Lingua / Language">
+        <button type="button" data-lang="it">IT</button><button type="button" data-lang="en">EN</button>
       </div>
-      <div class="s-table-wrap"><table class="s-table" id="anomalie"></table></div>
-    </section>
-    <section class="s-card" aria-labelledby="h-clienti">
-      <h2 id="h-clienti" data-i18n="perCliente">Per cliente</h2>
-      <div class="s-table-wrap"><table class="s-table" id="riepilogo"></table></div>
-    </section>
-    <section class="s-card" aria-labelledby="h-nov">
-      <h2 id="h-nov" data-i18n="novembre">La prossima tranche dei minimi, al mese</h2>
-      <div class="s-table-wrap"><table class="s-table" id="novembre"></table></div>
-      <p class="s-why" data-i18n="novembreSub">Lordo dipendente. L'assorbimento del superminimo va verificato sulla lettera di assunzione.</p>
-    </section>
+    </div>
+    <div class="apertura">
+      <div>
+        <h1 data-i18n="title">Controlla i cedolini del mese</h1>
+        <p class="guida" data-i18n="lead"></p>
+        <div class="s-actions">
+          <button type="button" class="s-btn is-primary" id="scegli" data-i18n="scegli">Scegli il file dei cedolini</button>
+          <button type="button" class="s-btn" id="esempio" data-i18n="esempio">Prova con i dati di esempio</button>
+        </div>
+        <p class="promessa" data-i18n="privacy"></p>
+      </div>
+      <div class="quadro">
+        <div id="griglia"></div>
+        <p id="griglia-nota"></p>
+        <ul class="legenda" id="legenda">
+          <li><i class="q alta"></i><span data-i18n="lCorreggere"></span></li><li><i class="q media"></i><span data-i18n="lGuardare"></span></li>
+          <li><i class="q bene"></i><span data-i18n="lBene"></span></li><li><i class="q chiuso"></i><span data-i18n="lChiuso"></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="largo linea">
+  <div class="s-msg is-error" id="errore" role="alert"></div>
+
+  <section class="fermata" id="passo-file" aria-labelledby="h-file">
+    <h2 id="h-file" data-i18n="step1">I file</h2>
+    <p class="s-sub" data-i18n="step1sub"></p>
+    <div class="file-righe">
+      <div class="file-riga" id="drop-mese"><label class="s-btn is-small" for="file-mese" data-i18n="dropMese"></label>
+        <input type="file" id="file-mese" accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-mese" data-vuoto="dropMeseSub"></p></div>
+      <div class="file-riga" id="drop-prima"><label class="s-btn is-small" for="file-prima" data-i18n="dropPrima"></label>
+        <input type="file" id="file-prima" accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-prima" data-vuoto="dropPrimaSub"></p>
+        <button type="button" class="testuale" data-togli="prima" data-i18n="togli" hidden>Togli</button></div>
+      <div class="file-riga" id="drop-f24"><label class="s-btn is-small" for="file-f24" data-i18n="dropF24"></label>
+        <input type="file" id="file-f24" accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-f24" data-vuoto="dropF24Sub"></p>
+        <button type="button" class="testuale" data-togli="f24" data-i18n="togli" hidden>Togli</button></div>
+    </div>
+    <p class="s-why"><span data-i18n="modelli"></span> <a href="modello_cedolini.csv" download data-i18n="modelloCed"></a>, <a href="modello_f24.csv" download data-i18n="modelloF24"></a>.</p>
   </section>
 
-  <footer class="s-foot"><span data-i18n="footer">Gli stessi calcoli dello script Python e del foglio di calcolo del progetto, verificati tra loro a ogni modifica. Regole lette alla fonte dal 6 ottobre al 3 dicembre 2026. Non è una certificazione né un parere legale.</span>
-    <a href="../" data-i18n="rapporto">Rapporto</a> · <a href="https://github.com/D0M3N1C0X/controlli-cedolini/blob/main/docs/catalogo-controlli.md" data-i18n="catalogo">Catalogo dei controlli</a> ·
-    <a href="https://github.com/D0M3N1C0X/controlli-cedolini" data-i18n="codice">Codice</a></footer>
-</div>
+  <section class="fermata" id="passo-colonne" aria-labelledby="h-colonne" hidden>
+    <h2 id="h-colonne" data-i18n="step2">Le colonne</h2>
+    <p class="s-sub" id="colonne-sub"></p>
+    <details id="colonne-box"><summary data-i18n="mostraColonne"></summary><div id="mappa"></div></details>
+    <div id="voci" hidden>
+      <h3 data-i18n="vociTitolo"></h3>
+      <p class="s-sub" id="voci-sub"></p>
+      <details id="voci-box"><summary data-i18n="mostraVoci"></summary><div id="voci-mappa"></div></details>
+    </div>
+  </section>
+
+  <section class="fermata" id="passo-clienti" aria-labelledby="h-clienti" hidden>
+    <h2 id="h-clienti" data-i18n="step3">I clienti</h2>
+    <p class="s-sub" data-i18n="clientiSub"></p>
+    <div id="clienti"></div>
+    <p class="s-why" data-i18n="mediaAiuto"></p>
+    <div class="s-fields">
+      <div class="s-field"><label for="mese" data-i18n="mese"></label><input type="month" id="mese"><small data-i18n="meseSub"></small></div>
+      <div class="s-field"><label for="soglia" data-i18n="soglia"></label><input type="number" id="soglia" step="0.01" min="0" max="1"><small data-i18n="sogliaSub"></small></div>
+    </div>
+    <div class="s-actions"><button type="button" class="s-btn is-primary" id="esegui" data-i18n="esegui"></button></div>
+  </section>
+
+  <section class="fermata" id="risultati" aria-labelledby="h-esito" hidden>
+    <h2 id="h-esito" tabindex="-1"></h2>
+    <p class="s-sub" id="esito-sub" aria-live="polite"></p>
+    <p class="print-only" id="stampa-meta"></p>
+    <div id="avvisi"></div>
+    <div class="filtri" role="search">
+      <input type="search" id="f-cerca" data-i18n-attr="placeholder:cerca;aria-label:cerca" autocomplete="off">
+      <select class="s-select" id="f-cliente" data-i18n-attr="aria-label:filtroCliente"></select>
+      <select class="s-select" id="f-controllo" data-i18n-attr="aria-label:filtroControllo"></select>
+      <select class="s-select" id="f-stato" data-i18n-attr="aria-label:filtroStato"></select>
+    </div>
+    <div class="s-actions azioni">
+      <button type="button" class="s-btn is-small" id="copia" data-i18n="copia"></button>
+      <button type="button" class="s-btn is-small" id="scarica-xlsx" data-i18n="scaricaXlsx"></button>
+      <button type="button" class="s-btn is-small" id="stampa" data-i18n="stampa"></button>
+      <select class="s-select" id="segna-tutte"></select>
+    </div>
+    <p class="s-why" id="detto" role="status"></p>
+    <div id="segnalazioni"></div>
+    <button type="button" class="s-btn is-small" id="altre" hidden></button>
+
+    <h3 data-i18n="copertura"></h3>
+    <p class="s-sub" id="copertura-sub"></p>
+    <div class="s-table-wrap"><table class="s-table" id="copertura"></table></div>
+
+    <h3 data-i18n="perCliente"></h3>
+    <div class="s-table-wrap"><table class="s-table" id="riepilogo"></table></div>
+
+    <div id="tranche"><h3 data-i18n="novembre"></h3>
+      <p class="s-sub" data-i18n="novembreSub"></p>
+      <div class="s-table-wrap"><table class="s-table" id="novembre"></table></div></div>
+  </section>
+
+  <section class="fermata capolinea" id="lavoro" aria-labelledby="h-lavoro">
+    <h2 id="h-lavoro" data-i18n="lavoroTitolo"></h2>
+    <p class="s-sub" data-i18n="lavoroSub"></p>
+    <div class="s-actions">
+      <button type="button" class="s-btn is-small" id="lavoro-salva" data-i18n="lavoroSalva"></button>
+      <button type="button" class="s-btn is-small" id="lavoro-apri" data-i18n="lavoroApri"></button>
+      <input type="file" id="lavoro-file" accept=".json,application/json" hidden>
+      <button type="button" class="s-btn is-small" id="lavoro-cancella" data-i18n="lavoroCancella"></button>
+    </div>
+    <p class="s-why" id="lavoro-detto" role="status"></p>
+  </section>
+</main>
+
+<footer class="s-foot largo"><span data-i18n="footer">Gli stessi calcoli dello script Python e del foglio di calcolo del progetto, verificati tra loro a ogni modifica. Regole lette alla fonte dal 6 ottobre al 3 dicembre 2026. Non è una certificazione né un parere legale.</span>
+  <nav><a href="../" data-i18n="rapporto">Rapporto</a> <a href="https://github.com/D0M3N1C0X/controlli-cedolini/blob/main/docs/catalogo-controlli.md" data-i18n="catalogo">Catalogo dei controlli</a>
+  <a href="https://github.com/D0M3N1C0X/controlli-cedolini" data-i18n="codice">Codice</a></nav></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
