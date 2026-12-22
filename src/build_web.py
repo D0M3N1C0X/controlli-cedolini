@@ -15,6 +15,7 @@ import regole as R
 
 WEB = C.ROOT / "web"
 VECTORS = C.ROOT / "tests" / "fixtures" / "js_vectors.json"
+ANNO = C.ROOT / "tests" / "fixtures" / "js_anno.json"
 VOCI = ["tabellare", "scatti", "superminimo", "straordinari", "lordo", "contributi_inps", "imponibile_irpef", "irpef",
         "bonus_cuneo", "trattamento_integrativo", "altre_trattenute", "netto", "quota_tfr", "ferie_residuo",
         "ferie_godute", "permessi_residuo", "permessi_goduti"]
@@ -69,7 +70,8 @@ def cfg() -> dict:
             "scaglioni_irpef": [list(s) for s in C.SCAGLIONI_IRPEF], "detrazione_lavoro": C.DETRAZIONE_LAVORO,
             "decimali_rapporto": C.DECIMALI_RAPPORTO, "cuneo_somma_soglia": C.CUNEO_SOMMA_SOGLIA,
             "cuneo_somma_fasce": [list(s) for s in C.CUNEO_SOMMA_FASCE], "cuneo_detrazione": C.CUNEO_DETRAZIONE,
-            "trattamento_integrativo": C.TRATTAMENTO_INTEGRATIVO, "giorni_anno": C.GIORNI_ANNO}
+            "trattamento_integrativo": C.TRATTAMENTO_INTEGRATIVO, "giorni_anno": C.GIORNI_ANNO,
+            "mesi_fisco": list(C.MESI_FISCO), "mesi_prima_fascia": list(C.MESI_PRIMA_FASCIA)}
 
 
 def ccnl() -> dict:
@@ -172,8 +174,39 @@ def write_vectors(n: int = 8, seed: int = 11) -> int:
     return len(cases)
 
 
+def write_anno(ogni: int = 6) -> int:
+    """I cedolini di un anno per un dipendente ogni `ogni`, con le segnalazioni di Python mese per mese: la pagina deve
+    applicare le regole del mese scelto. Tre serie: l'anno pulito (nessuna segnalazione), la tranche di giugno non
+    caricata (K1), e i cedolini di dicembre letti come di mesi che le regole non coprono (D40)."""
+    import anno
+    a = anno.dipendenti()
+    pulito, _ = anno.genera_anno(a=a)
+    scelti = set(a["matricola"].iloc[::ogni])
+    k1, _ = anno.genera_anno(anno.ERRORI[0], a=a)
+    dicembre, novembre = pulito[pulito["mese"] == "2026-12"], pulito[pulito["mese"] == "2026-11"]
+    casi = []
+    for nome, ced, mesi in (("pulito", pulito, anno.MESI), ("K1", k1, anno.MESI)):
+        ced = ced[ced["matricola"].isin(scelti)]
+        casi += [(nome, m, ced[ced["mese"] == m], ced[ced["mese"] == anno.precedente(m)]) for m in mesi]
+    casi += [("fuori", m, dicembre[dicembre["matricola"].isin(scelti)], novembre[novembre["matricola"].isin(scelti)])
+             for m in ("2025-02", "2027-01", "2027-06")]
+    colonne = [c for c in pulito.columns if c != "mese"]
+    righe = lambda d: json.loads(d[colonne].to_json(orient="values"))
+    out = []
+    for nome, mese, m, prec in casi:
+        m = m.reset_index(drop=True)
+        an, _ = controlli.esegui(m, prec, anno._f24(m), mese)
+        out.append({"serie": nome, "mese": mese, "righe": righe(m), "prec": righe(prec),
+                    "anomalie": json.loads(an[["controllo", "cliente", "matricola", "atteso", "trovato"]]
+                                           .to_json(orient="values"))})
+    ANNO.write_text(json.dumps({"colonne": colonne, "casi": out}, ensure_ascii=False, separators=(",", ":")) + "\n",
+                    encoding="utf-8")
+    return len(out)
+
+
 def main() -> None:
     write_inputs()
+    print(f"anno -> tests/fixtures/js_anno.json, {write_anno()} mesi")
     print(f"web -> web/inputs.json; {write_vectors()} casi -> tests/fixtures/js_vectors.json")
 
 

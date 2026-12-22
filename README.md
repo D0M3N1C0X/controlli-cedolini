@@ -144,7 +144,7 @@ are read as they are, and every flag comes with what to do, ready to download in
   accruals match its annual pay / 13.5 to the cent when pay is constant
   ([report, section 6](report/rapporto.md#6-il-ponte-con-la-trasparenza-retributiva-e-il-costo-del-lavoro)).
 - **Three engines, one answer:** the sheet is checked against Python on 1,789 values and recalculated with
-  LibreOffice in CI; the browser tool is checked against Python on 3,991 values, including half-cent alterations of
+  LibreOffice in CI; the browser tool is checked against Python on 4,889 values, including a whole year month by month, half-cent alterations of
   absences, top-ups, severance and income tax, and Italian file formats. The sheet's reconciliation uses [excel-twin](https://github.com/D0M3N1C0X/excel-twin).
 
 ## The judgement calls

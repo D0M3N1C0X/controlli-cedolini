@@ -52,7 +52,8 @@ def main() -> None:
     build_catalogo.write()
     print("catalogo -> docs/catalogo-controlli.md")
     build_web.write_inputs()
-    print(f"strumento -> web/inputs.json; {build_web.write_vectors()} casi di prova per il JavaScript")
+    print(f"strumento -> web/inputs.json; {build_web.write_vectors()} casi di prova per il JavaScript, "
+          f"{build_web.write_anno()} mesi")
     print(f"fatto in {time.perf_counter() - start:.1f}s")
 
 

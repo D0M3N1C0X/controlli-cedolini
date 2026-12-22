@@ -11,6 +11,7 @@ import config as C
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js non installato")
 def test_il_javascript_riproduce_python():
     build_web.write_vectors()
+    build_web.write_anno()
     r = subprocess.run(["node", str(C.ROOT / "tests" / "js" / "check_controlli.mjs")], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "formato di Excel italiano" in r.stdout

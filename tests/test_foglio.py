@@ -44,6 +44,29 @@ def test_il_foglio_e_riproducibile(out, tmp_path):
     assert same_content(a.read_bytes(), b.read_bytes())
 
 
+def test_i_minimi_seguono_il_mese_dei_parametri(foglio, tmp_path):
+    """Spostando il mese a novembre 2026, il minimo in vigore nel foglio CCNL diventa quello della tranche di novembre
+    nel Terziario e resta quello di giugno nel Turismo: prima restava fermo a settembre e C01 segnalava tutti."""
+    from datetime import date
+
+    from openpyxl import load_workbook
+
+    import regole as R
+    wb = load_workbook(foglio[1])
+    for nome in wb.sheetnames:                       # bastano i due fogli: il calcolo resta breve
+        if nome not in ("CCNL", "Parametri"):
+            del wb[nome]
+    wb["Parametri"]["C5"].value = date(2026, 11, 1)
+    path = tmp_path / "novembre.xlsx"
+    wb.save(path)
+    v = check_workbook.values_from_formulas(path)
+    chiavi = {wb["CCNL"][f"A{i}"].value: v[("CCNL", f"D{i}")] for i in range(5, 41)}
+    for k in ("terziario", "metalmeccanico", "turismo", "logistica"):
+        for lv, r in R.tabella(k).iterrows():
+            assert chiavi[f"{k}|{lv}"] == pytest.approx(r[R.colonna_in_vigore(k, "2026-11")]), (k, lv)
+    assert R.colonna_in_vigore("terziario", "2026-11") == "minimo_2026_11"
+
+
 def test_un_cedolino_incollato_viene_controllato(foglio, valori, tmp_path):
     """Chi usa il foglio incolla i propri cedolini: una riga nuova, con il minimo sbagliato, deve
     comparire negli esiti, nel riepilogo e nella tranche di novembre senza toccare le formule."""

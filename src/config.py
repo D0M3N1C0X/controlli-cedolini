@@ -129,6 +129,11 @@ TRATTAMENTO_INTEGRATIVO = {"importo": 1200.0, "soglia": 15000.0, "soglia_alta": 
 # (un dodicesimo, S08); il reddito dell'anno che decide detrazioni e cuneo è presunto: imponibile del mese per le
 # mensilità dell'anno (S09). Conguaglio alla cessazione (art. 23 c. 3): detrazioni rapportate ai giorni.
 GIORNI_ANNO = 365
+# I mesi per cui valgono le regole IRPEF e la prima fascia pensionabile scritte qui sopra: fuori da questi mesi C20, C21
+# e C22 sul netto non si controllano, e C03 si ferma alle retribuzioni che non arrivano alla prima fascia. Un controllo
+# con la regola di un altro anno segnalerebbe cedolini giusti (D40).
+MESI_FISCO = ("2026-01", "2026-12")
+MESI_PRIMA_FASCIA = ("2026-01", "2026-12")
 
 
 # ---- I quattro CCNL (v2.2, F30-F40) -----------------------------------------------------------------------------

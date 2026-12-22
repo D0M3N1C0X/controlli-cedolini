@@ -321,24 +321,32 @@ class Foglio:
 
     def ccnl(self, ws) -> None:
         title(ws, "CCNL: minimi, scatti, preavviso e regole dei quattro contratti",
-              "Ogni cliente ha il suo CCNL (Parametri, tabella Clienti). Minimi in vigore a settembre 2026, a tempo pieno; "
-              "preavviso in giorni, un mese = 30 giorni. Fonti in docs/fonti.md.")
+              "Ogni cliente ha il suo CCNL (Parametri, tabella Clienti). Il minimo in vigore segue il mese dei Parametri, a tempo "
+              "pieno; preavviso in giorni, un mese = 30 giorni. Fonti in docs/fonti.md.")
         widths(ws, {"A": 22, "B": 15, **{col(k): 13 for k in range(3, 26)}})
         header(ws, 4, ["Chiave", "CCNL", "Livello", "Minimo in vigore", "Minimo della prossima tranche", "Scatto",
                        "Dimissioni fino a 5 anni", "Dimissioni 6-10 anni", "Dimissioni oltre 10 anni",
                        "Licenziamento fino a 5 anni", "Licenziamento 6-10 anni", "Licenziamento oltre 10 anni",
-                       "Minimo della tranche prima"], height=44)
+                       "Minimo della tranche prima",
+                       *[f"Tranche {n}: {x}" for n in range(1, 5) for x in ("dal", "minimo")]], height=44)
         first = 5
         i = first
         for k, g in C.CCNL.items():
             t = R.tabella(k)
+            tranche = R.tranche(k)
             for lv, r in t.iterrows():
                 put(ws, f"A{i}", f"{k}|{lv}", color=BLUE)
                 put(ws, f"B{i}", k, color=BLUE)
                 put(ws, f"C{i}", lv, color=BLUE)
-                for letter, c in (("D", g["minimo"]), ("E", g["minimo_prossimo"]), ("F", "scatto"),
-                                  ("M", g["minimo_prec"])):
+                for letter, c in (("E", g["minimo_prossimo"]), ("F", "scatto"), ("M", g["minimo_prec"])):
                     put(ws, f"{letter}{i}", float(r[c]), color=BLUE, fmt=NUM2)
+                # le tranche in ordine di data (N-U): vale l'ultima già cominciata nel mese dei Parametri
+                for j, c in enumerate(tranche):
+                    put(ws, f"{col(14 + 2 * j)}{i}", date(int(c[-7:-3]), int(c[-2:]), 1), color=BLUE, fmt="MM/YYYY")
+                    put(ws, f"{col(15 + 2 * j)}{i}", float(r[c]), color=BLUE, fmt=NUM2)
+                mese = self.R["mese"]
+                put(ws, f"D{i}", f"=IF(AND(N(T{i})>0,T{i}<={mese}),U{i},IF(AND(N(R{i})>0,R{i}<={mese}),S{i},"
+                                 f"IF(AND(N(P{i})>0,P{i}<={mese}),Q{i},O{i})))", fmt=NUM2)
                 for j, giorni in enumerate([*g["preavviso"]["dimissioni"][lv], *g["preavviso"]["licenziamento"][lv]]):
                     put(ws, f"{col(7 + j)}{i}", giorni, color=BLUE, fmt="0.0" if giorni % 1 else "0")
                 i += 1

@@ -337,6 +337,23 @@ export function indennitaPreavviso(tipo, livello, assunzione, cessazione, giorni
   return tipo === "licenziamento" ? importo : -importo;
 }
 
+// ---- Il mese: quale tranche vale, e quali regole coprono il mese ----------------------------------------------
+// Le tranche di un CCNL sono le colonne della sua tabella con lo stesso nome e una data (minimo_2025_11): vale l'ultima
+// già cominciata (come regole.colonna_in_vigore in Python).
+function tranche(tabella, cfg) {
+  const prefisso = cfg.colonna_minimo.replace(/_\d{4}_\d{2}$/, "");
+  const riga = Object.values(tabella)[0] || {};
+  return Object.keys(riga).filter((c) => new RegExp(`^${prefisso}_\\d{4}_\\d{2}$`).test(c)).sort()
+    .map((c) => ({ colonna: c, dal: c.slice(-7).replace("_", "-") }));
+}
+export function minimoInVigore(tabella, mese, cfg) {
+  const t = tranche(tabella, cfg), iniziate = t.filter((x) => x.dal <= mese);
+  return { ...(iniziate.at(-1) ?? t[0]), coperto: iniziate.length > 0, prossima: t.find((x) => x.dal > mese) ?? null };
+}
+const nelPeriodo = (mese, [dal, al]) => dal <= mese && mese <= al;
+export const fiscoCoperto = (cfg) => nelPeriodo(cfg.mese, cfg.mesi_fisco);
+export const fasciaCoperta = (cfg) => nelPeriodo(cfg.mese, cfg.mesi_prima_fascia);
+
 // ---- Controlli --------------------------------------------------------------------------------
 // righe: oggetti con i campi di data/cedolini.csv, già convertiti in numeri e date ISO.
 export function esegui(mese, prec, f24, ccnl, cfg) {
@@ -383,7 +400,7 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
   }
   // C20 nel mese, C21 alla cessazione con i dati del conguaglio (come _fisco): una segnalazione, sulla prima voce
   function fisco(r, cfg) {
-    if (FISCO.some((c) => r[c] == null)) return;
+    if (!fiscoCoperto(cfg) || FISCO.some((c) => r[c] == null)) return;
     let codice, atteso;
     if (vuoto(r.data_cessazione)) { codice = "C20"; atteso = irpefMese(Number(r.imponibile_irpef), cfg); }
     else if (CONGUAGLIO.every((c) => !vuoto(r[c]))) {
@@ -429,6 +446,7 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
     const integrazione = vuoto(r.integrazione_datore) ? 0 : Number(r.integrazione_datore);
     const q = malattia ? quotaNettoGarantita(cfg.mese, cfg, malattia, quota) : quotaNettoGarantita(cfg.mese, cfg);
     if (q != null) {
+      if (!fiscoCoperto(cfg)) return;               // il netto normale si calcola con l'IRPEF dell'anno (D40)
       const garantito = centesimi(nettoNormale(mensile, r.cliente, cfg) * q);
       const effettivo = centesimi(Number(r.netto) + Number(r.altre_trattenute));
       if (effettivo < garantito - cfg.tolleranza) segnala(r, "C22", garantito, effettivo);
@@ -445,7 +463,8 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
     const t = (ccnl[cfg.ccnl] || {})[r.livello];
     if (!t) { segnala(r, "C01", "livello CCNL valido", r.livello); continue; }
     const a = {};
-    a.tabellare = centesimi(t[cfg.colonna_minimo] * r.part_time);
+    const minimo = minimoInVigore(ccnl[cfg.ccnl], cfg.mese, cfg);
+    a.tabellare = centesimi(t[minimo.colonna] * r.part_time);
     a.scatti_n = scattiMaturati(r.data_assunzione, cfg.mese, cfg);
     a.scatti = centesimi(t.scatto * a.scatti_n * r.part_time);
     // l'imponibile previdenziale è il lordo senza le indennità INPS di malattia e maternità
@@ -463,6 +482,8 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
     for (const [codice, voce, tol] of [["C01", "tabellare", cfg.tolleranza], ["C02", "scatti", cfg.tolleranza],
       ["C03", "contributi_inps", cfg.tolleranza], ["C04", "quota_tfr", cfg.tolleranza],
       ["C05", "ferie_residuo", cfg.tolleranza_ferie]]) {
+      if (codice === "C01" && !minimo.coperto) continue;          // nessuna tranche per questo mese (D40)
+      if (codice === "C03" && r.lordo > cfg.prima_fascia && !fasciaCoperta(cfg)) continue;
       if (Math.abs(r[voce] - a[voce]) > tol) segnala(r, codice, a[voce], r[voce]);
     }
     if (Math.abs(r.lordo - a.lordo) > cfg.tolleranza) segnala(r, "C06", a.lordo, r.lordo);
@@ -519,15 +540,19 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
   return { anomalie: out, riconciliazione };
 }
 
-export function novembre(mese, ccnl, cfg) {
-  // chi lascia prima della tranche non la riceve; un cliente con un altro CCNL non ha una tranche a quella data
-  const tabella = (r) => (ccnl[regoleDi(r.cliente, cfg).ccnl] || {})[r.livello];
-  return mese.filter((r) => tabella(r) && regoleDi(r.cliente, cfg).tranche_ccnl === cfg.prossima_tranche
-    && (vuoto(r.data_cessazione) || r.data_cessazione >= cfg.prossima_tranche)).map((r) => {
-    const t = tabella(r), c = regoleDi(r.cliente, cfg);
-    const aumento = centesimi((t[c.colonna_minimo_prossimo] - t[c.colonna_minimo]) * r.part_time);
+// La prossima tranche del CCNL di ognuno, dopo il mese controllato: aumento, quanto ne assorbe il superminimo, quanto
+// resta da pagare. A settembre 2026, per il Terziario, è quella di novembre (come novembre() in controlli.py). Chi lascia
+// prima non la riceve; un CCNL senza altre tranche in tabella non compare.
+export function prossimaTranche(mese, ccnl, cfg) {
+  return mese.flatMap((r) => {
+    const c = regoleDi(r.cliente, cfg), tabella = ccnl[c.ccnl] || {}, t = tabella[r.livello];
+    if (!t) return [];
+    const { colonna, prossima } = minimoInVigore(tabella, cfg.mese, c);
+    if (!prossima || (!vuoto(r.data_cessazione) && r.data_cessazione < `${prossima.dal}-01`)) return [];
+    const aumento = centesimi((t[prossima.colonna] - t[colonna]) * r.part_time);
     const assorbito = r.superminimo_assorbibile ? Math.min(r.superminimo, aumento) : 0;
-    return { matricola: r.matricola, cliente: r.cliente, aumento, assorbito, da_pagare: centesimi(aumento - assorbito) };
+    return [{ matricola: r.matricola, cliente: r.cliente, dal: prossima.dal, aumento, assorbito,
+      da_pagare: centesimi(aumento - assorbito) }];
   });
 }
 
