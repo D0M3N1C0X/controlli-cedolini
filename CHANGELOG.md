@@ -3,7 +3,7 @@
 What changes in each version, for the people who use the checks. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
-## [Unreleased]
+## [2.3.0] - 2026-12-22
 
 ### Fixed
 
@@ -13,8 +13,6 @@ What comes next is in [docs/roadmap.md](docs/roadmap.md).
   like the Python checks, which were already right. Outside the months a dated rule covers, the check is skipped and
   the page says so (D40). The browser tool is checked on 4,889 values (up from 3,991), a whole year included.
 - The table of the next rise in the minimums follows the month and each client's agreement.
-
-## [2.3.0] - 2026-12-21
 
 ### Added
 
