@@ -26,8 +26,8 @@
         <h1 data-i18n="title">Controlla i cedolini del mese</h1>
         <p class="guida" data-i18n="lead"></p>
         <div class="s-actions">
-          <button type="button" class="s-btn is-primary" id="scegli" data-i18n="scegli">Scegli il file dei cedolini</button>
-          <button type="button" class="s-btn" id="esempio" data-i18n="esempio">Prova con i dati di esempio</button>
+          <button type="button" class="s-btn is-primary" id="scegli" disabled data-i18n="scegli">Scegli il file dei cedolini</button>
+          <button type="button" class="s-btn" id="esempio" disabled data-i18n="esempio">Prova con i dati di esempio</button>
         </div>
         <p class="promessa" data-i18n="privacy"></p>
       </div>
@@ -51,12 +51,12 @@
     <p class="s-sub" data-i18n="step1sub"></p>
     <div class="file-righe">
       <div class="file-riga" id="drop-mese"><label class="s-btn is-small" for="file-mese" data-i18n="dropMese"></label>
-        <input type="file" id="file-mese" accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-mese" data-vuoto="dropMeseSub"></p></div>
+        <input type="file" id="file-mese" disabled accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-mese" data-vuoto="dropMeseSub"></p></div>
       <div class="file-riga" id="drop-prima"><label class="s-btn is-small" for="file-prima" data-i18n="dropPrima"></label>
-        <input type="file" id="file-prima" accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-prima" data-vuoto="dropPrimaSub"></p>
+        <input type="file" id="file-prima" disabled accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-prima" data-vuoto="dropPrimaSub"></p>
         <button type="button" class="testuale" data-togli="prima" data-i18n="togli" hidden>Togli</button></div>
       <div class="file-riga" id="drop-f24"><label class="s-btn is-small" for="file-f24" data-i18n="dropF24"></label>
-        <input type="file" id="file-f24" accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-f24" data-vuoto="dropF24Sub"></p>
+        <input type="file" id="file-f24" disabled accept=".xlsx,.xlsm,.csv,.txt,text/csv"><p id="nome-f24" data-vuoto="dropF24Sub"></p>
         <button type="button" class="testuale" data-togli="f24" data-i18n="togli" hidden>Togli</button></div>
     </div>
     <p class="s-why"><span data-i18n="modelli"></span> <a href="modello_cedolini.csv" download data-i18n="modelloCed"></a>, <a href="modello_f24.csv" download data-i18n="modelloF24"></a>.</p>
@@ -123,7 +123,7 @@
     <p class="s-sub" data-i18n="lavoroSub"></p>
     <div class="s-actions">
       <button type="button" class="s-btn is-small" id="lavoro-salva" data-i18n="lavoroSalva"></button>
-      <button type="button" class="s-btn is-small" id="lavoro-apri" data-i18n="lavoroApri"></button>
+      <button type="button" class="s-btn is-small" id="lavoro-apri" disabled data-i18n="lavoroApri"></button>
       <input type="file" id="lavoro-file" accept=".json,application/json" hidden>
       <button type="button" class="s-btn is-small" id="lavoro-cancella" data-i18n="lavoroCancella"></button>
     </div>
