@@ -29,16 +29,17 @@ const file = (nome, righe) => ({ name: nome, mimeType: "text/csv", buffer: csv(r
 
 const browser = await chromium.launch();
 let fatte = 0;
-async function prova(nome, fn, opzioni = {}) {
+async function prova(nome, fn, { subito, lento, ...opzioni } = {}) {
   const contesto = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", acceptDownloads: true, ...opzioni });
   const p = await contesto.newPage(), errori = [], fuori = [];
   p.setDefaultTimeout(10000);
+  if (lento) await p.route("**/inputs.json", async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
   p.on("pageerror", (e) => errori.push(e.message));
   p.on("console", (m) => m.type() === "error" && errori.push(m.text()));
   p.on("request", (r) => { if (!r.url().startsWith(URL_) && !/^(data|blob):/.test(r.url())) fuori.push(r.url()); });
   try {
     await p.goto(URL_);
-    await p.waitForSelector("#griglia .q");
+    if (!subito) await p.waitForSelector("#griglia .q");
     await fn(p, contesto, errori);
     assert.deepEqual(errori, []); assert.deepEqual(fuori, []);
     fatte++;
@@ -114,6 +115,11 @@ await prova("un export a righe si legge, e la voce sconosciuta si abbina a mano"
   await p.click("#esegui");
   assert.match(await p.innerText("#copertura"), /C06[^\n]*\t27/);
 });
+await prova("con la rete lenta i pulsanti aspettano le regole, e il primo clic funziona", async (p) => {
+  assert.equal(await p.locator("#esempio").isDisabled(), true);
+  await p.click("#esempio");
+  await p.waitForSelector(".segn");
+}, { subito: true, lento: true });
 await prova("al telefono niente esce dallo schermo", async (p) => {
   await p.click("#esempio");
   await p.waitForSelector(".segn");

@@ -511,6 +511,8 @@ $("lavoro-cancella").addEventListener("click", (e) => {
 });
 
 i18n.apply(); scriviNomi(); disegnaGriglia();
+// off in the page until here: on a slow connection a click before the rules arrive would do nothing
+["scegli", "esempio", "file-mese", "file-prima", "file-f24", "lavoro-apri"].forEach((id) => { $(id).disabled = false; });
 i18n.onChange(() => { scriviNomi(); disegnaColonne(); if (letti) disegnaClienti(); if (risultato) mostra(); else disegnaGriglia(); messaggio(""); });
 
 // After the first visit the page opens without a network too; always the newest version when there is one.
