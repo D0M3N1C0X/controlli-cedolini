@@ -36,7 +36,8 @@ CIGS and FIS, C03) and current headcount (decides reduced-hours leave, C18).
    [template](https://d0m3n1c0x.github.io/controlli-cedolini/strumento/modello_cedolini.csv), and the month's F24.
    Optional columns enable more checks: accruals (C11), leavers (C12-C14), absences, leave and severance, tax-wedge
    and integrative payment (C15-C21).
-3. **Checks.** Load both files in the tool, or paste them into the workbook.
+3. **Checks.** Load the files in the tool, review the columns and each client's agreement and headcount, then check; or
+   paste them into the workbook. The tool lists the checks it could not do and why.
 4. **Triage.** High priority (C01-C03, C06, C08-C10, C12-C15, C17, C19) is fixed before sending; medium (C04, C05,
    C07, C11, C16, C18) is fixed or explained in writing for the reviewer. A false alarm is logged with its reason.
 5. **Fix and rerun** until no high-priority flag is left.

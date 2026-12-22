@@ -3,6 +3,30 @@
 What changes in each version, for the people who use the checks. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## [Unreleased]
+
+### Added
+
+- **The browser tool works on a real month, not only on a perfect file.** Only the employee number is required: a
+  missing column or an unreadable value stops only the checks that use it, and a table says on how many payslips each
+  check was done and why not on the others (D41).
+- **Several clients in one file,** each with its agreement, average headcount and FIS. The agreement is recognised from
+  the minimums; what you confirm is remembered on the computer (D44). A correct file with six clients gave 137 flags under
+  a single agreement.
+- **Exports with one row per pay item:** each item is matched to a column once, then remembered (D43).
+- **Working through the flags:** to fix, or fine as it is, with a note; found again next time, reopened if the amounts
+  change; how many have gone since the last check; the values each check used; a correction request ready to paste. The
+  work can be saved to a file for a colleague and deleted with one button (D45).
+- When the file has a job category, blue-collar staff and apprentices skip the checks whose rule differs for them (D42).
+- The page works offline after the first visit, and its security policy stops it from contacting any other site.
+
+### Changed
+
+- New look, on the portfolio's "Pay" line: one square per payslip, grouped by client, coloured by what is left to do.
+- Without last month's payslips, holidays, leave hours, net pay changes and personnel records are not checked, and the
+  page says so. Before, the balances were assumed to start from zero, which flagged correct payslips.
+- Two clients can use the same employee number.
+
 ## [2.3.0] - 2026-12-22
 
 ### Fixed

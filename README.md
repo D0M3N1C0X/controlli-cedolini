@@ -85,13 +85,13 @@ Drop the payroll export into the page, Excel or CSV: columns are matched by name
 are read as they are, and every flag comes with what to do, ready to download in Excel or print for the client.
 **The files never leave the computer.**
 
-<p align="center"><a href="https://d0m3n1c0x.github.io/controlli-cedolini/strumento/?lang=en"><img alt="The browser tool on the example files: each flag with the expected value, the value found and what to do." src="site-assets/tool.webp" width="100%"></a></p>
+<p align="center"><a href="https://d0m3n1c0x.github.io/controlli-cedolini/strumento/?lang=en"><img alt="The browser tool on the example files: one square per payslip, grouped by client, red where something must be fixed before sending." src="site-assets/tool.webp" width="100%"></a></p>
 
 ## What you get
 
 | Deliverable | For | What is in it |
 |---|---|---|
-| [Browser tool](https://d0m3n1c0x.github.io/controlli-cedolini/strumento/?lang=en) | the payroll team | The checks on the month's export, Excel or CSV, in the page; results to download in Excel or print; Italian and English. |
+| [Browser tool](https://d0m3n1c0x.github.io/controlli-cedolini/strumento/?lang=en) | the payroll team | The checks on the month's export, Excel or CSV, one row per payslip or per pay item, several clients with different agreements in one file. An incomplete export still runs: the page lists which checks were not done and why. Each flag can be closed with a note, kept in the browser and found again next time; a correction request to paste into an email, Excel, print. Works offline and on a phone; Italian and English. |
 | [`foglio_controllo_cedolini.xlsx`](deliverables/foglio_controllo_cedolini.xlsx) | whoever runs payroll without code | Paste this month's and last month's payslips (up to 250 rows, formulas ready) and the F24: OK or ERRORE row by row, a summary per client, the November tranche, editable settings; and three sheets that carry the analysis in live formulas: the whole year with the nine configuration errors, the bridge to the pay-transparency kit and the cost model (pay gaps per client from the extract), and how long each dated source holds. Opens in Excel, LibreOffice and Google Sheets. |
 | [Report](https://d0m3n1c0x.github.io/controlli-cedolini/) | the team lead | The flags with what to do, the F24, the November tranche and how far the checks can be trusted (in Italian). |
 | [Catalogue of checks](docs/catalogo-controlli.md) · [runbook](docs/guida-operativa.md) · [English runbook](docs/en/operating-guide.md) | the payroll team | One card per check (rule, source, sheet formula, a real example, causes, limits) and the procedure: who does what, triage, release criteria, and December's adjustment calendar. |
@@ -199,6 +199,7 @@ pip install -r requirements-dev.txt
 pytest                           # includes the sheet calculated in pure Python against pandas
 ruff check .
 node tests/js/check_controlli.mjs   # the browser tool against Python
+node tests/js/check_pagina.mjs      # the page in Chromium (needs Playwright)
 ```
 
 ```

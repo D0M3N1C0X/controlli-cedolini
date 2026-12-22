@@ -24,7 +24,7 @@ def test_la_data_e_quella_del_registro() -> None:
 
 def test_ogni_pagina_pubblica_porta_data_e_avvertenza() -> None:
     avviso = f"dal 6 ottobre al {IT}. Non è una certificazione né un parere legale."
-    for pagina in ("web/app.js", "web/index.html", "report/index.html"):
+    for pagina in ("web/lingua.js", "web/index.html", "report/index.html"):
         assert avviso in leggi(pagina), pagina
-    assert f"from 6 October to {EN}. Not a certification, and not legal advice." in leggi("web/app.js")
+    assert f"from 6 October to {EN}. Not a certification, and not legal advice." in leggi("web/lingua.js")
     assert f"between 6 October and {EN}. **Not a certification, and not legal advice.**" in leggi("README.md")
