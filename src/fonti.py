@@ -54,13 +54,13 @@ def _tranche_ultima(ccnl: str) -> str:
 
 def scadenze() -> list[Scadenza]:
     s = [
-        Scadenza("Scaglioni IRPEF 2026 (23%, 33%, 43%)", "F24", "2026-01", "2026-12", "2026-11-08",
+        Scadenza("Scaglioni IRPEF 2026 (23%, 33%, 43%)", "F24", *C.MESI_FISCO, "2026-11-08",
                  "legge di bilancio 2027, da rileggere a gennaio 2027"),
         Scadenza("Detrazioni per lavoro dipendente (art. 13 TUIR)", "F25", "2025-01", "2026-12", "2026-11-08",
                  "il testo in vigore scade il 31 dicembre 2026"),
         Scadenza("Cuneo fiscale: somma e ulteriore detrazione", "F26", "2026-01", "2026-12", "2026-11-08",
                  "dal 2027 cambia (D.lgs. 117/2026)"),
-        Scadenza("Prima fascia pensionabile 56.224 €, 4.685 € al mese", "F15", "2026-01", "2026-12", LETTURA,
+        Scadenza("Prima fascia pensionabile 56.224 €, 4.685 € al mese", "F15", *C.MESI_PRIMA_FASCIA, LETTURA,
                  "circolare INPS sui minimali e massimali 2027, di solito a fine gennaio"),
         Scadenza("Indice FOI per la rivalutazione del TFR", "F20", "2026-01", _foi_ultimo(), LETTURA,
                  "il FOI di un mese esce verso la metà del mese dopo"),

@@ -399,6 +399,14 @@
   "mensilita": 14,
   "mese": "2026-09",
   "mese_precedente": "2026-08",
+  "mesi_fisco": [
+   "2026-01",
+   "2026-12"
+  ],
+  "mesi_prima_fascia": [
+   "2026-01",
+   "2026-12"
+  ],
   "p1": 0.5,
   "p2": 0.6666,
   "posizioni": {

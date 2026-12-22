@@ -1,6 +1,6 @@
 // Rifà con web/controlli.js ogni caso calcolato in Python. Esce con 1 alla prima differenza.
 import { readFileSync } from "node:fs";
-import { esegui, novembre, leggiCsv, normalizza, ratei, dodicesimiAllaCessazione, inizio13, inizio14, preavvisoMinimo,
+import { esegui, prossimaTranche, minimoInVigore, leggiCsv, normalizza, ratei, dodicesimiAllaCessazione, inizio13, inizio14, preavvisoMinimo,
   dodicesimi14Pagata, data, scattiMaturati, carenzaPercentuale, ferieAnnue, integrazioneLorda, quotaNettoGarantita,
   indennitaMalattia }
   from "../../web/controlli.js";
@@ -26,7 +26,7 @@ V.cases.forEach((c, k) => {
     const a = riconciliazione.find((r) => r.cliente === e.cliente);
     expect(a && close(a.diff_ritenute, e.diff_ritenute) && close(a.diff_contributi, e.diff_contributi), `caso ${k} F24 ${e.cliente}`);
   });
-  const nov = novembre(mese, V.ccnl, V.cfg);
+  const nov = prossimaTranche(mese, V.ccnl, V.cfg);
   c.novembre.forEach((e) => {
     const s = nov.filter((r) => r.cliente === e.cliente);
     for (const f of ["aumento", "assorbito", "da_pagare"]) {
@@ -99,6 +99,25 @@ for (const [ass, mese, n] of [["2015-05-04", "2026-06", 12], ["2015-05-04", "202
   expect(integrazioneLorda(3000, 0, "2026-09-03", "2026-09-17", "2026-09", M) === 1200
     && integrazioneLorda(3000, 500, "2026-09-03", "2026-09-17", "2026-09", L) === 700
     && integrazioneLorda(3000, 0, "2026-09-03", "2026-09-17", "2026-09", TZ) === null, "integrazione lorda");
+}
+// Le regole seguono il mese: un anno di cedolini e tre mesi fuori da quelli coperti, come li controlla Python
+{
+  const A = JSON.parse(readFileSync(new URL("../fixtures/js_anno.json", import.meta.url)));
+  const righe = (rr) => normalizza(rr.map((r) => Object.fromEntries(A.colonne.map((c, i) => [c, r[i]]))), false);
+  for (const c of A.casi) {
+    const { anomalie } = esegui(righe(c.righe), righe(c.prec), [], V.ccnl, { ...V.cfg, mese: c.mese });
+    expect(anomalie.length === c.anomalie.length, `${c.serie} ${c.mese}: ${anomalie.length} segnalazioni contro ${c.anomalie.length}`);
+    c.anomalie.forEach((e, i) => ["controllo", "cliente", "matricola", "atteso", "trovato"].forEach((f, j) =>
+      expect(anomalie[i] && close(anomalie[i][f], e[j]), `${c.serie} ${c.mese} riga ${i} ${f}`)));
+  }
+  expect(A.casi.filter((c) => c.serie === "pulito").length === 12
+    && A.casi.every((c) => c.serie !== "pulito" || c.anomalie.length === 0), "l'anno pulito non ha segnalazioni");
+  const TZ = { ...V.cfg, ...V.cfg.regole.terziario };
+  for (const [m, col, coperto] of [["2025-10", "minimo_2025_03", true], ["2026-10", "minimo_2025_11", true],
+    ["2026-11", "minimo_2026_11", true], ["2027-02", "minimo_2027_02", true], ["2025-02", "minimo_2025_03", false]]) {
+    const v = minimoInVigore(V.ccnl.terziario, m, TZ);
+    expect(v.colonna === col && v.coperto === coperto, `tranche del Terziario a ${m}: ${v.colonna}`);
+  }
 }
 // Lo stesso file esportato da un Excel in italiano: punto e virgola, virgola decimale, date gg/mm/aaaa.
 const csv = readFileSync(new URL("../../data/cedolini.csv", import.meta.url), "utf8").trim().split("\n");

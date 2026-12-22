@@ -174,13 +174,33 @@ def centesimi(x: float) -> float:
     return float(v)
 
 
+def tranche(ccnl: str) -> list[str]:
+    """Le colonne della tabella con le tranche dei minimi, in ordine di data."""
+    prefisso = regola(ccnl)["minimo"].rsplit("_", 2)[0]
+    return sorted(c for c in tabella(ccnl).columns if re.fullmatch(rf"{prefisso}_\d{{4}}_\d{{2}}", c))
+
+
 def colonna_in_vigore(ccnl: str, mese: str) -> str:
     """La colonna della tabella in vigore nel mese: delle tranche con lo stesso nome della colonna di settembre 2026
     (minimo_AAAA_MM, totale_AAAA_MM), l'ultima già cominciata. Prima della prima tranche in tabella, la prima."""
-    prefisso = regola(ccnl)["minimo"].rsplit("_", 2)[0]
-    tranche = sorted(c for c in tabella(ccnl).columns if re.fullmatch(rf"{prefisso}_\d{{4}}_\d{{2}}", c))
-    iniziate = [c for c in tranche if c[-7:].replace("_", "-") <= mese]
-    return iniziate[-1] if iniziate else tranche[0]
+    colonne = tranche(ccnl)
+    iniziate = [c for c in colonne if c[-7:].replace("_", "-") <= mese]
+    return iniziate[-1] if iniziate else colonne[0]
+
+
+def minimi_coperti(ccnl: str, mese: str) -> bool:
+    """La tabella ha la tranche in vigore nel mese: falso prima della prima tranche in tabella (D40)."""
+    return colonna_in_vigore(ccnl, mese)[-7:].replace("_", "-") <= mese
+
+
+def fisco_coperto(mese: str) -> bool:
+    """Le regole IRPEF scritte in config valgono nel mese (D40)."""
+    return C.MESI_FISCO[0] <= mese <= C.MESI_FISCO[1]
+
+
+def fascia_coperta(mese: str) -> bool:
+    """La prima fascia pensionabile scritta in config vale nel mese (D40)."""
+    return C.MESI_PRIMA_FASCIA[0] <= mese <= C.MESI_PRIMA_FASCIA[1]
 
 
 def tabellare(livello: str, part_time: float, colonna: str | None = None, ccnl: str = T) -> float:

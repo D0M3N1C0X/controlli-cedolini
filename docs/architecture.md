@@ -28,7 +28,7 @@ with it.
 | Check | Where | What it guarantees |
 |---|---|---|
 | Spreadsheet against Python | the Riconciliazione sheet, `src/check_workbook.py` | 1,789 values in the sheet equal Python's, with the formulas computed twice: in Python with [excel-twin](https://github.com/D0M3N1C0X/excel-twin) in the tests, with LibreOffice in CI |
-| Browser against Python | `tests/js/check_controlli.mjs` | 3,991 equal values on nine cases altered at random (sick pay, waiting days, leave hours and severance included), on the edge cases of accruals and leavers and on CSV files in the Italian format |
+| Browser against Python | `tests/js/check_controlli.mjs` | 4,889 equal values on 27 monthly runs over a year of payslips and on nine cases altered at random (sick pay, waiting days, leave hours and severance included), on the edge cases of accruals and leavers and on CSV files in the Italian format |
 | Planted errors | `tests/test_controlli.py` | Every error recorded in `data/errori_inseriti.csv` is found, and no other payslip is flagged |
 | README figures | `tests/test_readme.py` | Every number quoted in the README is the one the code gives today |
 | Documents | `tests/test_docs.py` | Data dictionary and catalogue complete and current |

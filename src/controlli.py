@@ -182,6 +182,10 @@ def esegui(m: pd.DataFrame, prec: pd.DataFrame, f24: pd.DataFrame,
         for codice, voce, tol in (("C01", "tabellare", C.TOLLERANZA), ("C02", "scatti", C.TOLLERANZA),
                                   ("C03", "contributi_inps", C.TOLLERANZA), ("C04", "quota_tfr", C.TOLLERANZA),
                                   ("C05", "ferie_residuo", C.TOLLERANZA_FERIE)):
+            if codice == "C01" and not R.minimi_coperti(R.ccnl_cliente(m.loc[i, "cliente"]), mese):
+                continue                                                      # nessuna tranche per questo mese (D40)
+            if codice == "C03" and m.loc[i, "lordo"] > C.PRIMA_FASCIA_MENSILE and not R.fascia_coperta(mese):
+                continue
             if abs(m.loc[i, voce] - a.loc[i, voce]) > tol:
                 segnala(i, codice, float(a.loc[i, voce]), float(m.loc[i, voce]))
         if abs(m.loc[i, "lordo"] - a.loc[i, "lordo"]) > C.TOLLERANZA:
@@ -199,7 +203,8 @@ def esegui(m: pd.DataFrame, prec: pd.DataFrame, f24: pd.DataFrame,
             if (r13, r14) != (e13, e14):
                 segnala(i, "C11", f"13ª {e13}; 14ª {e14}", f"13ª {r13}; 14ª {r14}")
         _cessazione(m.loc[i], segnala, i, mese)
-        _fisco(m.loc[i], segnala, i)
+        if R.fisco_coperto(mese):
+            _fisco(m.loc[i], segnala, i)
         _assenze(m.loc[i], prev_by.get(m.loc[i, "matricola"]), segnala, i, mese)
         if "permessi_residuo" in m and abs(m.loc[i, "permessi_residuo"]
                                            - a.loc[i, "permessi_residuo"]) > C.TOLLERANZA_ORE:
@@ -340,6 +345,8 @@ def _assenze(r: pd.Series, prec, segnala, i: int, mese: str | None = None) -> No
     integrazione = 0.0 if _vuoto(r.get("integrazione_datore")) else float(r["integrazione_datore"])
     q = R.quota_netto_garantita(mese, k, malattia, quota) if malattia else R.quota_netto_garantita(mese, k)
     if q is not None:
+        if not R.fisco_coperto(mese):                # il netto normale si calcola con l'IRPEF dell'anno (D40)
+            return
         garantito = R.netto_garantito(mensile, r["cliente"], q)
         effettivo = R.centesimi(float(r["netto"]) + float(r["altre_trattenute"]))
         if effettivo < garantito - C.TOLLERANZA:

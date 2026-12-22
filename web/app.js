@@ -1,7 +1,7 @@
 // The browser tool's page: files in, columns matched, checks run, results shown and downloaded.
 // The checks themselves are in controlli.js, verified against Python on every change; this file only moves data
 // between the user and them. Nothing here talks to a server: inputs.json and testi.json come from this same page.
-import { esegui, novembre, normalizza } from "./controlli.js";
+import { esegui, prossimaTranche, normalizza, fiscoCoperto, fasciaCoperta, minimoInVigore, regoleDi } from "./controlli.js";
 import { createI18n } from "./design/i18n.js";
 import { readTable, parseCsv, matchColumns, applyMapping, savedMapping, rememberMapping, download } from "./design/table.js";
 import { writeXlsx } from "./design/xlsx.js";
@@ -40,9 +40,9 @@ const UI = {
     hMatricola: "Matricola", hCliente: "Cliente", hControllo: "Controllo", hPriorita: "Priorità", hAtteso: "Atteso",
     hTrovato: "Trovato", hDifferenza: "Differenza", hCosa: "Cosa fare", hAssegnato: "Assegnato a",
     hCorretto: "Corretto il", hNote: "Note", hTotale: "Totale", hDipendenti: "Dipendenti", hAumento: "Aumento",
-    hAssorbito: "Assorbito", hDaPagare: "Da pagare", hDescrizione: "Descrizione",
+    hAssorbito: "Assorbito", hDaPagare: "Da pagare", hDescrizione: "Descrizione", hDal: "Dal",
     nessuna: "Nessuna segnalazione: i cedolini tornano con le regole del contratto.",
-    perCliente: "Per cliente", novembre: "La tranche del 1° novembre 2026, al mese",
+    perCliente: "Per cliente", novembre: "La prossima tranche dei minimi, al mese",
     novembreSub: "Lordo dipendente. L'assorbimento del superminimo va verificato sulla lettera di assunzione.",
     clienteN: "Cliente {c}", giorni: "{n} gg", valido: "valido",
     footer: "Gli stessi calcoli dello script Python e del foglio di calcolo del progetto, verificati tra loro a ogni modifica. Regole lette alla fonte dal 6 ottobre al 3 dicembre 2026. Non è una certificazione né un parere legale.",
@@ -50,9 +50,12 @@ const UI = {
     eFile: "Non riesco a leggere {f}: {e}.", eVuoto: "Il file dei cedolini del mese è vuoto.",
     eSenzaMese: "Nessun cedolino del mese prima: il residuo ferie parte da zero e la variazione del netto non si controlla.",
     eMeseIlleggibile: "{n} riga/e hanno un mese che non riesco a leggere: le ho considerate del mese scelto. Controlla la colonna del mese.",
+    eFisco: "Per {mese} non ho le regole IRPEF: C20, C21 e C22 sul netto non sono stati controllati.",
+    eFascia: "Per {mese} non ho la prima fascia pensionabile: C03 non è stato controllato sulle retribuzioni oltre {x}.",
+    eMinimi: "Per {mese} non ho i minimi del CCNL {c}: C01 non è stato controllato.",
     eNumero: "C'è un valore non numerico in una colonna di importi: {e}.",
     fileFoglio: "{n} righe · foglio «{s}»", fileRighe: "{n} righe",
-    xSegnalazioni: "Segnalazioni", xPerCliente: "Per cliente", xNovembre: "Novembre 2026", xParametri: "Parametri",
+    xSegnalazioni: "Segnalazioni", xPerCliente: "Per cliente", xNovembre: "Prossima tranche", xParametri: "Parametri",
     xMese: "Mese controllato", xMedia: "Dipendenti medi nel semestre", xDipendenti: "Dipendenti in azienda", xCcnl: "CCNL", xSoglia: "Soglia di variazione del netto",
     xData: "Controllato il", xFonte: "Generato da controlli-cedolini",
     f_mese: "Mese", f_matricola: "Matricola", f_cliente: "Cliente", f_codice_fiscale: "Codice fiscale", f_livello: "Livello",
@@ -110,9 +113,9 @@ const UI = {
     hMatricola: "Employee", hCliente: "Client", hControllo: "Check", hPriorita: "Priority", hAtteso: "Expected",
     hTrovato: "Found", hDifferenza: "Difference", hCosa: "What to do", hAssegnato: "Assigned to",
     hCorretto: "Fixed on", hNote: "Notes", hTotale: "Total", hDipendenti: "Employees", hAumento: "Increase",
-    hAssorbito: "Absorbed", hDaPagare: "To pay", hDescrizione: "Description",
+    hAssorbito: "Absorbed", hDaPagare: "To pay", hDescrizione: "Description", hDal: "From",
     nessuna: "No flags: the payslips agree with the collective agreement's rules.",
-    perCliente: "By client", novembre: "The 1 November 2026 increase, per month",
+    perCliente: "By client", novembre: "The next rise in the minimums, per month",
     novembreSub: "Employee gross pay. Whether the individual supplement absorbs it depends on the hiring letter.",
     clienteN: "Client {c}", giorni: "{n} days", valido: "valid",
     footer: "The same calculations as the project's Python script and spreadsheet, checked against each other on every change. Rules read at the source from 6 October to 3 December 2026. Not a certification, and not legal advice.",
@@ -120,9 +123,12 @@ const UI = {
     eFile: "I cannot read {f}: {e}.", eVuoto: "This month's payslip file is empty.",
     eSenzaMese: "No payslips for last month: the holiday balance starts from zero and changes in net pay are not checked.",
     eMeseIlleggibile: "{n} row(s) have a month I cannot read: I took them as the chosen month. Check the month column.",
+    eFisco: "I have no income tax rules for {mese}: C20, C21 and C22 on net pay were not checked.",
+    eFascia: "I have no INPS pension band for {mese}: C03 was not checked on pay above {x}.",
+    eMinimi: "I have no {c} minimums for {mese}: C01 was not checked.",
     eNumero: "A column of amounts has a value that is not a number: {e}.",
     fileFoglio: "{n} rows · sheet “{s}”", fileRighe: "{n} rows",
-    xSegnalazioni: "Flags", xPerCliente: "By client", xNovembre: "November 2026", xParametri: "Settings",
+    xSegnalazioni: "Flags", xPerCliente: "By client", xNovembre: "Next increase", xParametri: "Settings",
     xMese: "Month checked", xMedia: "Average employees in the half-year", xDipendenti: "Employees today", xCcnl: "CCNL", xSoglia: "Net pay change threshold",
     xData: "Checked on", xFonte: "Made with controlli-cedolini",
     f_mese: "Month", f_matricola: "Employee number", f_cliente: "Client", f_codice_fiscale: "Tax code", f_livello: "Grade",
@@ -394,6 +400,16 @@ function righe(slot, meseFisso) {
   return normalizza(rows, f.decimalComma);
 }
 
+// quello che le regole scritte nella pagina non coprono per il mese scelto: si dice, non si tace (D40)
+function nonCoperti(corr, cfg) {
+  const out = [];
+  if (!fiscoCoperto(cfg)) out.push(t("eFisco", { mese: cfg.mese }));
+  if (!fasciaCoperta(cfg)) out.push(t("eFascia", { mese: cfg.mese, x: i18n.money(cfg.prima_fascia) }));
+  const contratti = new Map(corr.map((r) => regoleDi(r.cliente, cfg)).map((c) => [c.ccnl, c]));
+  for (const [k, c] of contratti) if (!minimoInVigore(CCNL[k], cfg.mese, c).coperto) out.push(t("eMinimi", { mese: cfg.mese, c: k }));
+  return out;
+}
+
 function controlla() {
   try {
     messaggio("");
@@ -411,9 +427,10 @@ function controlla() {
       return !n || n === mese;
     }) : [];
     const { anomalie, riconciliazione } = esegui(corr, prec, f24, CCNL, cfg);
-    risultato = { anomalie, riconciliazione, nov: novembre(corr, CCNL, cfg), corr, prec, cfg };
+    risultato = { anomalie, riconciliazione, nov: prossimaTranche(corr, CCNL, cfg), corr, prec, cfg };
     mostra();
-    const avvisi = [...(illeggibili ? [t("eMeseIlleggibile", { n: illeggibili })] : []), ...(!prec.length ? [t("eSenzaMese")] : [])];
+    const avvisi = [...(illeggibili ? [t("eMeseIlleggibile", { n: illeggibili })] : []), ...(!prec.length ? [t("eSenzaMese")] : []),
+      ...nonCoperti(corr, cfg)];
     if (avvisi.length) messaggio(avvisi.join(" "), "info");
     $("risultati").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   } catch (e) {
@@ -454,11 +471,11 @@ function mostra() {
       const n = clienti.map((c) => anomalie.filter((a) => a.controllo === k && a.cliente === c).length);
       return `<tr><td class="l">${k} · ${esc(testo(k).nome)}</td>${n.map((x) => `<td>${x || "–"}</td>`).join("")}<td><b>${n.reduce((s, x) => s + x, 0)}</b></td></tr>`;
     }).join("");
-  $("novembre").innerHTML = `<tr><th class="l">${esc(t("hCliente"))}</th><th>${esc(t("hDipendenti"))}</th><th>${esc(t("hAumento"))}</th><th>${esc(t("hAssorbito"))}</th><th>${esc(t("hDaPagare"))}</th></tr>` +
+  $("novembre").innerHTML = `<tr><th class="l">${esc(t("hCliente"))}</th><th>${esc(t("hDal"))}</th><th>${esc(t("hDipendenti"))}</th><th>${esc(t("hAumento"))}</th><th>${esc(t("hAssorbito"))}</th><th>${esc(t("hDaPagare"))}</th></tr>` +
     clienti.map((c) => {
       const s = nov.filter((r) => r.cliente === c);
       const tot = (f) => s.reduce((x, r) => x + r[f], 0);
-      return `<tr><td class="l">${esc(t("clienteN", { c }))}</td><td>${s.length}</td><td>${i18n.money(tot("aumento"))}</td><td>${i18n.money(tot("assorbito"))}</td><td><b>${i18n.money(tot("da_pagare"))}</b></td></tr>`;
+      return `<tr><td class="l">${esc(t("clienteN", { c }))}</td><td>${s[0]?.dal ?? "–"}</td><td>${s.length}</td><td>${i18n.money(tot("aumento"))}</td><td>${i18n.money(tot("assorbito"))}</td><td><b>${i18n.money(tot("da_pagare"))}</b></td></tr>`;
     }).join("");
 }
 
@@ -496,11 +513,11 @@ $("scarica-xlsx").addEventListener("click", () => {
       const n = clienti.map((c) => anomalie.filter((a) => a.controllo === k && a.cliente === c).length);
       return [`${k} · ${testo(k).nome}`, ...n, n.reduce((s, x) => s + x, 0)];
     })];
-  const novembreRows = [[t("hCliente"), t("hDipendenti"), t("hAumento"), t("hAssorbito"), t("hDaPagare")],
+  const novembreRows = [[t("hCliente"), t("hDal"), t("hDipendenti"), t("hAumento"), t("hAssorbito"), t("hDaPagare")],
     ...clienti.map((c) => {
       const s = nov.filter((r) => r.cliente === c);
       const tot = (f) => Math.round(s.reduce((x, r) => x + r[f], 0) * 100) / 100;
-      return [t("clienteN", { c }), s.length, tot("aumento"), tot("assorbito"), tot("da_pagare")];
+      return [t("clienteN", { c }), s[0]?.dal ?? "", s.length, tot("aumento"), tot("assorbito"), tot("da_pagare")];
     })];
   const oggi = new Date().toISOString().slice(0, 10);
   const parametri = [[t("xParametri"), ""], [t("xMese"), cfg.mese], ...(esempio ? [] : [[t("xMedia"), cfg.media_default], [t("xDipendenti"), cfg.dipendenti_default], [t("xCcnl"), cfg.ccnl_default]]), [t("xSoglia"), cfg.soglia],
@@ -508,7 +525,7 @@ $("scarica-xlsx").addEventListener("click", () => {
   const bytes = writeXlsx([
     { name: t("xSegnalazioni"), rows: segnalazioni, widths: [12, 10, 28, 48, 10, 14, 14, 12, 48, 16, 12, 30] },
     { name: t("xPerCliente"), rows: perCliente, widths: [34, ...clienti.map(() => 12), 10] },
-    { name: t("xNovembre"), rows: novembreRows, widths: [16, 12, 14, 14, 14] },
+    { name: t("xNovembre"), rows: novembreRows, widths: [16, 12, 12, 14, 14, 14] },
     { name: t("xParametri"), rows: parametri, widths: [34, 48] },
   ]);
   download(bytes, `${i18n.lang === "it" ? "segnalazioni" : "flags"}_${cfg.mese}.xlsx`,
