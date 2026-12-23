@@ -3,7 +3,11 @@
 What changes in each version, for the people who use the checks. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
-## [Unreleased]
+## [3.0.0] - 2026-12-23
+
+A major version because the browser tool can now give fewer flags on the same files: a check that lacks its data is
+declared as not done, instead of running on assumed values. The 23 checks, the Python results and the spreadsheet are
+those of 2.3.0.
 
 ### Added
 
@@ -26,6 +30,11 @@ What comes next is in [docs/roadmap.md](docs/roadmap.md).
 - Without last month's payslips, holidays, leave hours, net pay changes and personnel records are not checked, and the
   page says so. Before, the balances were assumed to start from zero, which flagged correct payslips.
 - Two clients can use the same employee number.
+
+### Fixed
+
+- On a slow connection, a click before the page had finished loading did nothing. The buttons now stay off until the
+  rules are loaded.
 
 ## [2.3.0] - 2026-12-22
 
@@ -252,6 +261,7 @@ What comes next is in [docs/roadmap.md](docs/roadmap.md).
 First complete version: ten checks (C01-C10), November 2026's rise in the minimums, the spreadsheet with live formulas
 and the browser tool.
 
+[3.0.0]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v3.0.0
 [2.3.0]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v2.3.0
 [1.3.1]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v1.3.1
 [1.3.0]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v1.3.0
