@@ -3,6 +3,27 @@
 What changes in each version, for the people who use the checks. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## [3.0.1] - 2026-12-23
+
+Only the browser tool changes: the way it reads files written by other software. Found by rewriting the example
+payslips the way other exports write them and asking for the same 69 flags every time.
+
+### Fixed
+
+- **An empty part-time cell means full time.** It was read as a share of zero: 128 correct payslips flagged on the minimum,
+  107 on seniority steps, 132 on leave hours. The same for a zero.
+- **An empty cell for a zero amount no longer skips the income tax check in silence.** With the bonus cells left empty, C20
+  ran on 16 payslips out of 182, C11 on 160, and the page did not say so (D46).
+- A leaver whose leaving date could not be read was checked as someone who stays, which flagged correct payslips. The
+  checks on that payslip are now declared as not done.
+- "Dimissioni volontarie" and "Licenziamento per ..." are recognised; before, C14 and C23 were skipped in silence. Leaving
+  without notice, or of an unknown type, is declared.
+- An F24 without the client was compared with zero and flagged. It is now matched when there is one client, declared otherwise.
+- "1234.56" in a file that uses the decimal comma was read as 123456; "1.234,56" in an Excel text cell was unreadable.
+  Two-digit years, "20260901", amounts in brackets and grades in lower case are read too.
+- A title above the column names, or a cover sheet before the data, no longer hides the columns.
+- A column that is there but completely empty counts as missing, instead of as zero on every payslip.
+
 ## [3.0.0] - 2026-12-23
 
 A major version because the browser tool can now give fewer flags on the same files: a check that lacks its data is
