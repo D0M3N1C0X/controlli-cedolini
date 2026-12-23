@@ -1,5 +1,5 @@
 // Ogni cliente ha il suo contratto e la sua posizione INPS. Qui si propongono dal file e si ricordano sul computer (D44).
-import { minimoInVigore } from "./controlli.js";
+import { livelloIn, minimoInVigore } from "./controlli.js";
 
 export const CONTRATTI = ["terziario", "metalmeccanico", "turismo", "logistica"];
 
@@ -23,7 +23,7 @@ export function riconosciCcnl(righe, ccnl, cfg) {
   for (const k of CONTRATTI) {
     const tranche = minimoInVigore(ccnl[k], cfg.mese, { ...cfg, ...cfg.regole[k] });
     const n = buone.filter((r) => {
-      const t = ccnl[k][r.livello];
+      const t = ccnl[k][livelloIn(ccnl[k], r.livello)];
       return t && Math.abs(t[tranche.colonna] * (r.part_time || 1) - r.tabellare) <= 0.05;
     }).length;
     const quota = buone.length ? n / buone.length : 0;

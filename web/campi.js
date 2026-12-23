@@ -71,6 +71,12 @@ export const CAMPI_F24 = [
   ["contributi_dipendente", true, ["contributi dipendenti", "inps dipendente", "contributi a carico dipendenti"]],
 ].map(([key, required, aliases]) => ({ key, required, aliases }));
 
+// Queste colonne in un export buono hanno sempre qualche valore: se il file le ha ma sono tutte vuote, è come se mancassero,
+// e i controlli che le usano si dichiarano non fatti invece di leggere zero su ogni cedolino (D46).
+const MAI_VUOTE = ["codice_fiscale", "livello", "data_assunzione", "part_time", "tabellare", "lordo", "contributi_inps", "imponibile_irpef",
+  "irpef", "netto", "quota_tfr", "ferie_residuo", "ratei_13", "permessi_residuo", "bonus_cuneo", "trattamento_integrativo"];
+export const colonneVuote = (righe) => (righe.length ? MAI_VUOTE.filter((k) => k in righe[0] && righe.every((r) => String(r[k] ?? "").trim() === "")) : []);
+
 // Il mese come lo scrivono gli export: 2026-09, 2026-09-01, 09/2026, 01/09/2026, 202609, "settembre 2026".
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];

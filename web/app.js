@@ -6,7 +6,7 @@ import { createI18n } from "./design/i18n.js";
 import { readTable, parseCsv, matchColumns, applyMapping, savedMapping, rememberMapping, download } from "./design/table.js";
 import { writeXlsx } from "./design/xlsx.js";
 import { UI } from "./lingua.js";
-import { CAMPI_CEDOLINI, CAMPI_F24, normalizzaMese, mesePrima } from "./campi.js";
+import { CAMPI_CEDOLINI, CAMPI_F24, colonneVuote, normalizzaMese, mesePrima } from "./campi.js";
 import { CAMPI_RIGHE, CAMPI_PERSONA, CAMPI_VOCE, aRighe, elencoVoci, inCedolini } from "./voci.js";
 import { CONTRATTI, proponi, posizioni } from "./clienti.js";
 import { apriLavoro, STATI } from "./lavoro.js";
@@ -62,7 +62,7 @@ function esciDaEsempio() {
 }
 async function prendiFile(slot, file) {
   try {
-    const table = await readTable(file);
+    const table = await readTable(file, { fields: slot === "f24" ? CAMPI_F24 : [...CAMPI_CEDOLINI, ...CAMPI_RIGHE] });
     if (!table.rows.length) throw new Error(t("fileRighe", { n: 0 }));
     esciDaEsempio();
     files[slot] = { name: file.name, ...table };
@@ -202,7 +202,8 @@ function righe(slot, meseFisso, note) {
 }
 const assentiDi = (slot) => {
   const f = files[slot], c = files[slot].aRighe ? voci.map((v) => v.campo) : [];
-  return CAMPI_CEDOLINI.map((x) => x.key).filter((k) => !mapping[slot][k] && !(f.aRighe && c.includes(k)));
+  const vuote = new Set(f.aRighe ? [] : colonneVuote(applyMapping(f.rows, mapping[slot])));
+  return CAMPI_CEDOLINI.map((x) => x.key).filter((k) => vuote.has(k) || (!mapping[slot][k] && !(f.aRighe && c.includes(k))));
 };
 
 // Reads the files, finds the month and proposes the clients' settings; the checks wait for the button.

@@ -391,6 +391,20 @@ export function qualifica(v) {
   return /^(oper|op$|ope$|o$)/.test(s) ? "operaio" : /^(appr|app$|ap$)/.test(s) ? "apprendista" : null;
 }
 
+// Il tipo di cessazione come lo scrivono i software: "Dimissioni volontarie", "Licenziamento per GMO". Senza preavviso
+// (giusta causa, periodo di prova, fine del contratto) o con un nome sconosciuto: null, e C14 e C23 lo dichiarano.
+export function tipoCessazione(v) {
+  const s = String(v ?? "").trim().toLowerCase();
+  if (/giusta causa|disciplinar|prova/.test(s)) return null;
+  return /^dimission/.test(s) ? "dimissioni" : /^licenziament/.test(s) ? "licenziamento" : null;
+}
+// Il livello com'è scritto nella tabella del CCNL, senza badare alle maiuscole: "quadri", "3s", "qa".
+export function livelloIn(tabella, livello) {
+  if (!tabella || Object.hasOwn(tabella, livello)) return livello;
+  const s = String(livello ?? "").toLowerCase();
+  return Object.keys(tabella).find((k) => k.toLowerCase() === s) ?? livello;
+}
+
 // ---- Controlli --------------------------------------------------------------------------------
 // righe: oggetti con i campi di data/cedolini.csv, già convertiti in numeri e date ISO.
 export function esegui(mese, prec, f24, ccnl, cfg) {
@@ -420,7 +434,10 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
   // C12-C14: le voci pagate a dicembre o alla cessazione, quando il cedolino le riporta (come _cessazione in Python)
   function cessazione(r, cfg) {
     const mensile = centesimi(r.tabellare + r.scatti + r.superminimo);
-    if (r.illeggibili?.includes("data_cessazione")) return;
+    if (r.illeggibili?.includes("data_cessazione")) {
+      for (const k of ["C12", "C13", "C14", "C19"]) salta(k, "valore:data_cessazione");
+      return;
+    }
     const ces = vuoto(r.data_cessazione) ? null : String(r.data_cessazione);
     const base14 = cfg.quattordicesima_senza_scatti ? centesimi(mensile - r.scatti) : mensile;
     const paga = !vuoto(r.tredicesima) || !vuoto(r.quattordicesima);
@@ -437,9 +454,11 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
       const atteso = centesimi(mensile / cfg.divisore_giornaliero * r.ferie_residuo), trovato = Number(r.ferie_liquidate);
       if (Math.abs(trovato - atteso) > cfg.tolleranza) segnala(r, "C13", atteso, trovato);
     }
-    const tipo = String(r.tipo_cessazione ?? "").trim().toLowerCase();
+    const tipo = tipoCessazione(r.tipo_cessazione);
     const recesso = vuoto(r.indennita_preavviso) ? "C14" : "C23";
-    if (Object.hasOwn(cfg.preavviso, tipo) && !vuoto(r.preavviso_giorni)
+    if (!tipo && !vuoto(r.tipo_cessazione)) salta(recesso, "tipo");
+    else if (tipo && vuoto(r.preavviso_giorni) && !assenti.has("preavviso_giorni")) salta(recesso, "colonna:preavviso_giorni");
+    if (tipo && !vuoto(r.preavviso_giorni)
       && (Object.hasOwn(cfg.preavviso[tipo], String(r.livello)) || salta(recesso, "livello")) && si_puo(r, recesso, cfg)) {
       const minimo = preavvisoMinimo(tipo, String(r.livello), r.data_assunzione, ces, cfg);
       // C14: preavviso corto e nessuna indennità; C23: l'indennità c'è, e deve essere quella giusta
@@ -462,17 +481,20 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
     const uscita = !vuoto(r.data_cessazione);
     const quale = uscita ? "C21" : "C20";
     if (!fiscoCoperto(cfg)) { salta(quale, "fisco"); return; }
-    if (FISCO.some((c) => r[c] == null) && !FISCO.some((c) => assenti.has(c) || r.illeggibili?.includes(c))) return;
-    if (uscita && !CONGUAGLIO.some((c) => assenti.has(c)) && !CONGUAGLIO.every((c) => !vuoto(r[c]))) return;
+    if (r.illeggibili?.includes("data_cessazione")) { salta("C20", "valore:data_cessazione"); return; }
+    // imponibile e giorni dell'anno servono; le somme già trattenute o pagate, se vuote, sono zero (D46)
+    const serve = CONGUAGLIO.slice(0, 2).find((c) => vuoto(r[c]) && !assenti.has(c) && !r.illeggibili?.includes(c));
+    if (uscita && serve) { salta("C21", `colonna:${serve}`); return; }
     if (!si_puo(r, quale, cfg)) return;
     let codice, atteso;
     if (!uscita) { codice = "C20"; atteso = irpefMese(Number(r.imponibile_irpef), cfg); }
-    else if (CONGUAGLIO.every((c) => !vuoto(r[c]))) {
+    else {
       codice = "C21";
-      atteso = conguaglioCessazione(...CONGUAGLIO.map((c) => Number(r[c])), cfg);
-    } else return;
+      atteso = conguaglioCessazione(...CONGUAGLIO.map((c) => num(r[c])), cfg);
+    }
     for (const voce of ["irpef", ...FISCO]) {
-      if (Math.abs(Number(r[voce]) - atteso[voce]) > cfg.tolleranza) { segnala(r, codice, atteso[voce], Number(r[voce])); return; }
+      // una cella vuota in una colonna che c'è vuol dire zero: chi non ha il bonus spesso ha la cella vuota (D46)
+      if (Math.abs(num(r[voce]) - atteso[voce]) > cfg.tolleranza) { segnala(r, codice, atteso[voce], num(r[voce])); return; }
     }
   }
   // C15-C17: le indennità anticipate per l'INPS e la carenza, sulla retribuzione del mese prima (come _assenze)
@@ -525,15 +547,18 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
   }
   const num = (v) => (vuoto(v) ? 0 : Number(v));
   const tutti = cfg;
-  for (const r of mese) {
-    const cfg = regoleDi(r.cliente, tutti);             // le regole del CCNL del cliente
-    const t = (ccnl[cfg.ccnl] || {})[r.livello];
-    const p = prevBy.get(chiave(r)) ?? null;
+  for (const letta of mese) {
+    const cfg = regoleDi(letta.cliente, tutti);         // le regole del CCNL del cliente
+    const tabella = ccnl[cfg.ccnl] || {};
+    const conLivello = (x) => { const l = livelloIn(tabella, x.livello); return l === x.livello ? x : { ...x, livello: l }; };
+    const r = conLivello(letta), prima = prevBy.get(chiave(r)), p = prima ? conLivello(prima) : null;
+    const t = tabella[r.livello];
     const a = {};
     const ha = (k) => !assenti.has(k) && !r.illeggibili?.includes(k);
     const oltre = (codice, voce, tol) => { if (Math.abs(r[voce] - a[voce]) > tol) segnala(r, codice, a[voce], r[voce]); };
     // un livello che non è nella tabella del CCNL è già una segnalazione; gli altri controlli si fanno lo stesso
-    if (!t && ha("livello") && !vuoto(r.livello)) { svolti.C01++; segnala(r, "C01", "livello CCNL valido", r.livello); }
+    if (!t && ha("livello") && !vuoto(r.livello)) { svolti.C01++; segnala(r, "C01", "livello CCNL valido", r.livello); salta("C02", "livello"); }
+    if (!t && ha("livello") && vuoto(r.livello)) for (const k of ["C01", "C02"]) salta(k, "colonna:livello");
     if (t || !ha("livello")) {
       const minimo = minimoInVigore(ccnl[cfg.ccnl], cfg.mese, cfg);
       if ((minimo.coperto || salta("C01", "minimi")) && si_puo(r, "C01", cfg)) {
@@ -579,12 +604,15 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
       if (Math.abs(v) > cfg.soglia && !r.evento) segnala(r, "C07", p.netto, r.netto);
     }
     if (si_puo(r, "C09", cfg) && !cfValido(r.codice_fiscale)) segnala(r, "C09", "valido", r.codice_fiscale);
-    if ((assenti.has("ratei_13") || assenti.has("ratei_14") || (r.ratei_13 != null && r.ratei_14 != null)) && si_puo(r, "C11", cfg)) {
+    const senzaRatei = ["ratei_13", "ratei_14"].every((k) => ha(k) && r[k] == null);
+    if ((!senzaRatei || salta("C11", "colonna:ratei_13"))
+      && (!r.illeggibili?.includes("data_cessazione") || salta("C11", "valore:data_cessazione")) && si_puo(r, "C11", cfg)) {
       // per chi lascia nel mese, i dodicesimi si contano fino alla data di uscita
       const [e13, e14] = vuoto(r.data_cessazione) ? ratei(r.data_assunzione, cfg.mese, cfg)
         : [dodicesimiAllaCessazione(r.data_assunzione, r.data_cessazione, inizio13(r.data_cessazione), cfg),
           cfg.mensilita >= 14 ? dodicesimiAllaCessazione(r.data_assunzione, r.data_cessazione, inizio14(r.data_cessazione), cfg) : 0];
-      if (r.ratei_13 !== e13 || r.ratei_14 !== e14) segnala(r, "C11", `13ª ${e13}; 14ª ${e14}`, `13ª ${r.ratei_13}; 14ª ${r.ratei_14}`);
+      const [r13, r14] = [num(r.ratei_13), num(r.ratei_14)];
+      if (r13 !== e13 || r14 !== e14) segnala(r, "C11", `13ª ${e13}; 14ª ${e14}`, `13ª ${r13}; 14ª ${r14}`);
     }
     cessazione(r, cfg);
     fisco(r, cfg);
@@ -615,7 +643,12 @@ export function esegui(mese, prec, f24, ccnl, cfg) {
   const riconciliazione = [];
   if (f24.length && !f24_possibile) salta("C08", `colonna:${SERVE.C08.find((k) => assenti.has(k))}`);
   if (!f24.length) salta("C08", "f24");
-  for (const f of f24_possibile ? f24 : []) {
+  // un F24 senza cliente si confronta solo se nei cedolini il cliente è uno; e lo stesso al contrario
+  const nomi = Object.keys(somme);
+  for (const letto of f24_possibile ? f24 : []) {
+    const senza = !Object.hasOwn(somme, letto.cliente) && (vuoto(letto.cliente) || (nomi.length === 1 && nomi[0] === "" && f24.length === 1));
+    if (senza && nomi.length !== 1) { salta("C08", "f24_cliente"); continue; }
+    const f = senza ? { ...letto, cliente: nomi[0] } : letto;
     if (somme[f.cliente]?.incompleto) { salta("C08", "valore:irpef"); continue; }
     svolti.C08++;
     const s = somme[f.cliente] || { irpef: 0, contributi_inps: 0 };
@@ -695,8 +728,13 @@ const DATE_FACOLTATIVE = ["malattia_dal", "malattia_al", "maternita_dal", "mater
 
 export function numero(s, decimaleVirgola) {
   if (s === "" || s == null) return 0;
-  let t = String(s).replace(/\s|€|'/g, "").replace(/^(.+)-$/, "-$1");       // "12,50-": il segno in coda di molti export
-  if (decimaleVirgola) t = t.replace(/\./g, "").replace(",", ".");
+  let t = String(s).replace(/\s|€|'/g, "").replace(/^[−–]/, "-").replace(/^\((.+)\)$/, "-$1")
+    .replace(/^(.+)-$/, "-$1");                                               // "12,50-": il segno in coda di molti export
+  // Il formato del file decide solo dove un numero è ambiguo ("1.234"): "1234.56" in un file con la virgola non è 123456
+  const virgola = t.lastIndexOf(","), punto = t.lastIndexOf(".");
+  if (virgola >= 0 && punto >= 0) t = virgola > punto ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  else if (virgola >= 0) t = !decimaleVirgola && /^-?\d{1,3}(,\d{3})+$/.test(t) ? t.replace(/,/g, "") : t.replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t) && (decimaleVirgola || t.split(".").length > 2)) t = t.replace(/\./g, "");
   const n = Number(t);
   if (Number.isNaN(n)) throw new Error(`numero non valido: "${s}"`);
   return n;
@@ -709,6 +747,10 @@ export function data(s) {
   if (m) iso = `${m[1]}-${m[2]}-${m[3]}`;
   m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
   if (m) iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2})$/);                      // 01/09/26; da 51 in su è il Novecento
+  if (m) iso = `${Number(m[3]) > 50 ? 19 : 20}${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  m = t.match(/^((?:19|20)\d{2})(\d{2})(\d{2})$/);
+  if (m) iso = `${m[1]}-${m[2]}-${m[3]}`;
   // una data che esiste davvero: niente 31 febbraio o mese 13
   const [y, mo, d] = (iso || "").split("-").map(Number);
   const dt = iso && new Date(Date.UTC(y, mo - 1, d));
@@ -735,7 +777,8 @@ export function normalizza(righe, decimaleVirgola, problemi = null) {
       o.part_time = leggi("part_time", (v) => {
         const s = String(v ?? "").trim();
         const n = s.endsWith("%") ? numero(s.slice(0, -1), decimaleVirgola) / 100 : numero(s, decimaleVirgola);
-        return n > 1.5 ? n / 100 : n;
+        // chi è a tempo pieno ha spesso la cella vuota, o zero: una quota di zero non esiste (D46)
+        return n === 0 ? 1 : n > 1.5 ? n / 100 : n;
       });
     }
     for (const k of NUMERI) if (k in o && k !== "part_time") o[k] = leggi(k, (v) => numero(v, decimaleVirgola));

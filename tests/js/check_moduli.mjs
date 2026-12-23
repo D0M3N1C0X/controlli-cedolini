@@ -1,12 +1,13 @@
 // I moduli della pagina che non hanno bisogno del browser: export a righe, clienti, lavoro salvato.
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { esegui, leggiCsv, normalizza } from "../../web/controlli.js";
+import { data, esegui, leggiCsv, normalizza, numero } from "../../web/controlli.js";
 import { CAMPI_RIGHE, CAMPI_PERSONA, CAMPI_VOCE, elencoVoci, inCedolini, aRighe, suggerisci } from "../../web/voci.js";
-import { matchColumns } from "../../web/design/table.js";
-import { normalizzaMese, mesePrima } from "../../web/campi.js";
+import { decodeText, matchColumns, parseCsv, readTable } from "../../web/design/table.js";
+import { CAMPI_CEDOLINI, colonneVuote, normalizzaMese, mesePrima } from "../../web/campi.js";
 import { proponi, posizioni, leggiCcnl, CONTRATTI } from "../../web/clienti.js";
 import { apriLavoro } from "../../web/lavoro.js";
+import { writeXlsx } from "../../web/design/xlsx.js";
 
 const radice = new URL("../../", import.meta.url);
 const leggi = (p) => readFileSync(new URL(p, radice), "utf8");
@@ -83,6 +84,62 @@ prova("il nome del contratto scritto nel file", () => {
   assert.equal(leggiCcnl("Turismo - Confcommercio"), "turismo");
   assert.equal(leggiCcnl("Metalmeccanica Artigianato"), null);
 });
+// gli stessi cedolini scritti come li scrive un altro software: le segnalazioni non cambiano (D46)
+const senzaVuoti = (l) => l.map(({ controllo, cliente, matricola }) => [controllo, cliente, matricola].join("|"));
+const riscritti = (fn, f24 = F24) => {
+  const n = normalizza(RIGHE.map((r) => fn({ ...r })), false, []);
+  return esegui(n.filter((r) => r.mese === cfg.mese), n.filter((r) => r.mese === cfg.mese_precedente), f24, ccnl, cfg);
+};
+const su = (r, k) => (r.svolti[k] ?? 0) + Object.values(r.saltati[k] ?? {}).reduce((a, b) => a + b, 0);
+prova("celle vuote al posto degli zeri e del tempo pieno", () => {
+  for (const pt of ["", "0"]) assert.deepEqual(senzaVuoti(riscritti((r) => { if (Number(r.part_time) === 1) r.part_time = pt; return r; }).anomalie), senzaVuoti(base.anomalie));
+  const r = riscritti((x) => { for (const k of Object.keys(x)) if (k !== "part_time" && k !== "preavviso_giorni" && /^0(\.0+)?$/.test(x[k])) x[k] = ""; return x; });
+  assert.deepEqual(senzaVuoti(r.anomalie), senzaVuoti(base.anomalie));
+  for (const k of ["C11", "C18"]) assert.equal(su(r, k), settembre.length, `${k} non dice su quanti cedolini è stato fatto`);
+});
+prova("date a due cifre, livelli in minuscolo e tipi di cessazione per esteso", () => {
+  const corte = (x) => { for (const [k, v] of Object.entries(x)) if (/^\d{4}-\d\d-\d\d$/.test(v)) x[k] = `${v.slice(8)}/${v.slice(5, 7)}/${v.slice(2, 4)}`; return x; };
+  const tipi = { dimissioni: "Dimissioni volontarie", licenziamento: "Licenziamento per GMO", "": "" };
+  const altri = [corte, (x) => ({ ...x, livello: x.livello.toLowerCase() }), (x) => ({ ...x, tipo_cessazione: tipi[x.tipo_cessazione] })];
+  for (const fn of altri) assert.deepEqual(senzaVuoti(riscritti(fn).anomalie), senzaVuoti(base.anomalie));
+});
+prova("una cessazione senza preavviso o di tipo sconosciuto si dichiara", () => {
+  const r = riscritti((x) => (x.tipo_cessazione ? { ...x, tipo_cessazione: "Dimissioni per giusta causa" } : x));
+  assert.ok(!r.anomalie.some((a) => ["C14", "C23"].includes(a.controllo)));
+  assert.ok(r.saltati.C14.tipo > 0);
+});
+prova("una data di uscita illeggibile non fa passare chi lascia per uno che resta", () => {
+  const r = riscritti((x) => (x.data_cessazione ? { ...x, data_cessazione: "fine mese" } : x)), prima = new Set(senzaVuoti(base.anomalie));
+  assert.deepEqual(senzaVuoti(r.anomalie).filter((k) => !prima.has(k)), []);
+  assert.ok(r.saltati.C20["valore:data_cessazione"] > 0 && r.saltati.C11["valore:data_cessazione"] > 0);
+});
+prova("un F24 senza cliente non si confronta con il cliente sbagliato", () => {
+  const senza = F24.map((f) => ({ ...f, cliente: "" }));
+  assert.equal(riscritti((x) => x, senza).saltati.C08.f24_cliente, senza.length);
+  const uno = settembre.filter((r) => r.cliente === "A"), suo = senza.filter((_, i) => F24[i].cliente === "A");
+  assert.deepEqual(esegui(uno, [], suo, ccnl, cfg).anomalie.filter((a) => a.controllo === "C08").length, base.anomalie.filter((a) => a.controllo === "C08" && a.cliente === "A").length);
+});
+prova("una colonna tutta vuota è come se mancasse", () => {
+  assert.deepEqual(colonneVuote([{ part_time: "", quota_tfr: "", evento: "", netto: "" }, { part_time: "1", quota_tfr: " ", evento: "", netto: 0 }]), ["quota_tfr"]);
+});
+prova("numeri e date scritti in un formato diverso dal resto del file", () => {
+  for (const [s, virgola, n] of [["1234.56", true, 1234.56], ["1.234,56", false, 1234.56], ["1.234", true, 1234], ["1.234", false, 1.234], ["1,234.50", false, 1234.5],
+    ["(12,50)", true, -12.5], ["−12,50", true, -12.5], ["12,50-", true, -12.5], ["1.0000", true, 1]]) assert.equal(numero(s, virgola), n, s);
+  assert.throws(() => numero("n.d.", true));
+  assert.deepEqual(["01/09/26", "1.9.1998", "10/02/98", "20260901"].map(data), ["2026-09-01", "1998-09-01", "1998-02-10", "2026-09-01"]);
+  assert.throws(() => data("31/02/26"));
+});
+const testo = ["Studio Paghe Rossi, Milano", "", "Matricola;Livello;Netto in busta", "7;4;1.234,56"].join("\r\n");
+prova("un titolo sopra le colonne, in un CSV", () => {
+  const f = parseCsv(testo, CAMPI_CEDOLINI);
+  assert.deepEqual([f.headers, f.rows, f.decimalComma], [["Matricola", "Livello", "Netto in busta"], [{ Matricola: "7", Livello: "4", "Netto in busta": "1.234,56" }], true]);
+});
+const cartella = writeXlsx([{ name: "Copertina", rows: [["Studio Paghe Rossi"], ["settembre 2026"]] },
+  { name: "Cedolini", rows: [["Cedolini di settembre"], [], ["Matricola", "Livello", "Netto in busta"], ["7", "4", 1234.5]] }]);
+const letta = await readTable(new File([cartella], "export.xlsx"), { fields: CAMPI_CEDOLINI });
+prova("una copertina e un titolo prima delle colonne, in Excel", () => {
+  assert.deepEqual([letta.sheet, letta.headers, letta.rows.length], ["Cedolini", ["Matricola", "Livello", "Netto in busta"], 1]);
+});
 const memoria = () => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; }, m }; };
 prova("il lavoro si ritrova, si riapre se gli importi cambiano, conta le segnalazioni risolte", () => {
   const storage = memoria(), apri = () => apriLavoro({ storage, contratti: CONTRATTI });
@@ -112,5 +169,14 @@ prova("nel lavoro salvato non finiscono codici fiscali", () => {
   l.registraGiro("2026-09", ["A", "B"], base.anomalie);
   base.anomalie.forEach((a) => l.segna("2026-09", a, { stato: "correggere" })); l.salva();
   assert.ok(!/[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]/.test(JSON.stringify(storage.m)));
+});
+prova("un CSV di Excel nella codifica del computer tiene gli accenti, e i tabulatori separano", () => {
+  const byte = (t, c) => new Uint8Array(Buffer.from(t, c));
+  assert.equal(decodeText(byte("Indennità", "latin1")), "Indennità");
+  assert.equal(decodeText(byte("Indennità", "utf8")), "Indennità");
+  assert.equal(decodeText(new Uint8Array([0x57, 0x79, 0x70, 0xb3, 0x61, 0x74, 0x61])), "Wypłata");
+  const f = parseCsv("Paghe, settembre\nmatricola\tindennità preavviso\n1\t1.234,50\n", CAMPI_CEDOLINI);
+  assert.deepEqual([f.headers.length, f.rows.length, f.decimalComma], [2, 1, true]);
+  assert.ok(matchColumns(f.headers, CAMPI_CEDOLINI).mapping.indennita_preavviso);
 });
 console.log(`${fatti} prove sui moduli della pagina`);
