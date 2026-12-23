@@ -282,6 +282,7 @@ those of 2.3.0.
 First complete version: ten checks (C01-C10), November 2026's rise in the minimums, the spreadsheet with live formulas
 and the browser tool.
 
+[3.0.1]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v3.0.1
 [3.0.0]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v3.0.0
 [2.3.0]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v2.3.0
 [1.3.1]: https://github.com/D0M3N1C0X/controlli-cedolini/releases/tag/v1.3.1
