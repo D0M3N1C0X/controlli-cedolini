@@ -22,6 +22,8 @@ payslips the way other exports write them and asking for the same 69 flags every
 - "1234.56" in a file that uses the decimal comma was read as 123456; "1.234,56" in an Excel text cell was unreadable.
   Two-digit years, "20260901", amounts in brackets and grades in lower case are read too.
 - A title above the column names, or a cover sheet before the data, no longer hides the columns.
+- A CSV saved by Excel in the computer's own encoding lost its accents, and with them columns such as "Indennità di funzione".
+  Tab-separated files are read too.
 - A column that is there but completely empty counts as missing, instead of as zero on every payslip.
 
 ## [3.0.0] - 2026-12-23

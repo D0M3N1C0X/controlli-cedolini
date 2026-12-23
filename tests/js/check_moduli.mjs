@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { data, esegui, leggiCsv, normalizza, numero } from "../../web/controlli.js";
 import { CAMPI_RIGHE, CAMPI_PERSONA, CAMPI_VOCE, elencoVoci, inCedolini, aRighe, suggerisci } from "../../web/voci.js";
-import { matchColumns, parseCsv, readTable } from "../../web/design/table.js";
+import { decodeText, matchColumns, parseCsv, readTable } from "../../web/design/table.js";
 import { CAMPI_CEDOLINI, colonneVuote, normalizzaMese, mesePrima } from "../../web/campi.js";
 import { proponi, posizioni, leggiCcnl, CONTRATTI } from "../../web/clienti.js";
 import { apriLavoro } from "../../web/lavoro.js";
@@ -169,5 +169,14 @@ prova("nel lavoro salvato non finiscono codici fiscali", () => {
   l.registraGiro("2026-09", ["A", "B"], base.anomalie);
   base.anomalie.forEach((a) => l.segna("2026-09", a, { stato: "correggere" })); l.salva();
   assert.ok(!/[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]/.test(JSON.stringify(storage.m)));
+});
+prova("un CSV di Excel nella codifica del computer tiene gli accenti, e i tabulatori separano", () => {
+  const byte = (t, c) => new Uint8Array(Buffer.from(t, c));
+  assert.equal(decodeText(byte("Indennità", "latin1")), "Indennità");
+  assert.equal(decodeText(byte("Indennità", "utf8")), "Indennità");
+  assert.equal(decodeText(new Uint8Array([0x57, 0x79, 0x70, 0xb3, 0x61, 0x74, 0x61])), "Wypłata");
+  const f = parseCsv("Paghe, settembre\nmatricola\tindennità preavviso\n1\t1.234,50\n", CAMPI_CEDOLINI);
+  assert.deepEqual([f.headers.length, f.rows.length, f.decimalComma], [2, 1, true]);
+  assert.ok(matchColumns(f.headers, CAMPI_CEDOLINI).mapping.indennita_preavviso);
 });
 console.log(`${fatti} prove sui moduli della pagina`);

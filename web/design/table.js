@@ -1,4 +1,4 @@
-// strumenti-design 1.1.1 · table.js, with one addition kept here: `fields` finds the header row under a title
+// strumenti-design 1.1.1 · table.js, extended here: a title above the columns, text encodings, tabs
 // Turns a file the user picked (CSV or Excel) into rows of objects, and matches its columns to the ones a tool
 // needs. Everything runs in the page: the file is read with the browser's own File API and never uploaded.
 //
@@ -24,11 +24,37 @@ function headerRow(rows, fields = []) {
   return { at: best, known: most };
 }
 
+// The bytes of a text file as text. Excel saves "CSV" in the computer's own encoding, not in UTF-8: read as UTF-8 the
+// accents are lost, and with them the headers and roles that carry one.
+export function decodeText(buffer) {
+  const b = new Uint8Array(buffer);
+  if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b);
+  if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b);
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch { /* not UTF-8 */ }
+  const western = new TextDecoder("windows-1252").decode(b);
+  // in Polish text read as Western, ą ł ż turn into ¹ ³ ¿ inside words
+  return /\p{L}[¹³¿]\p{L}/u.test(western) ? new TextDecoder("windows-1250").decode(b) : western;
+}
+
+// The separator that finds the most known columns in the first lines; when none is known, the most frequent one.
+function separator(text, fields) {
+  const head = text.split(/\r?\n/, 30).join("\n"), count = (c) => head.split(c).length - 1;
+  const guess = [",", ";", "\t"].reduce((a, c) => (count(c) > count(a) ? c : a));
+  const found = (c) => headerRow(records(head, c), fields).known;
+  return [",", ";", "\t"].reduce((a, c) => (found(c) > found(a) ? c : a), guess);
+}
+
 export function parseCsv(text, fields) {
   text = text.replace(/^﻿/, "");
-  const first = text.split(/\r?\n/, 30).join("\n");           // a title line above the header has no separators
-  const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
-  const records = [];
+  const sep = separator(text, fields), all = records(text, sep);
+  all.splice(0, headerRow(all, fields).at);
+  const headers = (all.shift() || []).map((h) => h.trim());
+  const rows = all.map((r) => Object.fromEntries(headers.map((h, i) => [h, (r[i] ?? "").trim()])));
+  return { headers, rows, decimalComma: decimalMark(rows, sep === ";") };
+}
+
+function records(text, sep) {
+  const out = [];
   let row = [], field = "", quoted = false;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -41,16 +67,13 @@ export function parseCsv(text, fields) {
     else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && text[i + 1] === "\n") i++;
       row.push(field); field = "";
-      if (row.some((v) => v !== "")) records.push(row);
+      if (row.some((v) => v !== "")) out.push(row);
       row = [];
     } else field += ch;
   }
   row.push(field);
-  if (row.some((v) => v !== "")) records.push(row);
-  records.splice(0, headerRow(records, fields).at);
-  const headers = (records.shift() || []).map((h) => h.trim());
-  const rows = records.map((r) => Object.fromEntries(headers.map((h, i) => [h, (r[i] ?? "").trim()])));
-  return { headers, rows, decimalComma: decimalMark(rows, sep === ";") };
+  if (row.some((v) => v !== "")) out.push(row);
+  return out;
 }
 
 // Is the decimal mark a comma? Read it from the numbers themselves: a semicolon file can still write 1539.70,
@@ -84,7 +107,7 @@ export async function readTable(file, { sheet, fields } = {}) {
     return { headers, rows, decimalComma: false, sheet: chosen.name, sheets: sheets.map((s) => s.name) };
   }
   if (name.endsWith(".xls")) throw new Error("old .xls format: save the file as .xlsx or CSV");
-  return { ...parseCsv(await file.text(), fields), sheet: null, sheets: [] };
+  return { ...parseCsv(decodeText(await file.arrayBuffer()), fields), sheet: null, sheets: [] };
 }
 
 // fields: [{ key, required, aliases: [...] }]. A header matches a field when its normalised form equals the key or
