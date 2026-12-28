@@ -129,6 +129,12 @@ prova("numeri e date scritti in un formato diverso dal resto del file", () => {
   assert.deepEqual(["01/09/26", "1.9.1998", "10/02/98", "20260901"].map(data), ["2026-09-01", "1998-09-01", "1998-02-10", "2026-09-01"]);
   assert.throws(() => data("31/02/26"));
 });
+prova("una colonna si legge tutta insieme, e due colonne con lo stesso nome restano due", () => {
+  const f = parseCsv("matricola;data_assunzione;ore;ore\n1;03/04/2026;37.5;1\n2;03/31/2026;1.250;2\n", CAMPI_CEDOLINI, { loose: true });
+  assert.deepEqual(f.headers, ["matricola", "data_assunzione", "ore", "ore (2)"]);
+  assert.deepEqual(normalizza(f.rows, f.decimalComma).map((r) => r.data_assunzione), ["2026-03-04", "2026-03-31"]);
+  assert.deepEqual(normalizza([{ matricola: "1", netto: "1.234" }, { matricola: "2", netto: "980.5" }], true).map((r) => r.netto), [1.234, 980.5]);
+});
 const testo = ["Studio Paghe Rossi, Milano", "", "Matricola;Livello;Netto in busta", "7;4;1.234,56"].join("\r\n");
 prova("un titolo sopra le colonne, in un CSV", () => {
   const f = parseCsv(testo, CAMPI_CEDOLINI);

@@ -3,6 +3,19 @@
 What changes in each version, for the people who use the checks. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## [Unreleased]
+
+### Changed
+
+- **Files are read by the same code in every HR tool** ([design/](https://github.com/D0M3N1C0X/d0m3n1c0x.github.io/tree/main/design)): figures, dates, women and men, countries. CI
+  checks that the copy here is the original.
+
+### Fixed
+
+- Of two columns with the same name the tool kept only the last, without a word. Both are now kept, the second as `name (2)`.
+- Dates with the month first (`03/31/2026`) are read when the column shows it, and so are dates with a time.
+- A damaged Excel file is refused instead of being read in part.
+
 ## [3.0.1] - 2026-12-23
 
 Only the browser tool changes: the way it reads files written by other software. Found by rewriting the example
