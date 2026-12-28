@@ -2,7 +2,7 @@
 // pagina: i cedolini dell'utente non sono richieste di rete e non arrivano mai in questa memoria.
 const COPIA = "controlli-cedolini";
 const PAGINA = ["./", "app.js", "lingua.js", "campi.js", "voci.js", "clienti.js", "lavoro.js", "controlli.js", "stile.css", "inputs.json", "testi.json",
-  "design/strumenti.css", "design/i18n.js", "design/table.js", "design/xlsx.js", "design/fonts/cabin.woff2", "cedolini.csv", "f24.csv",
+  "design/strumenti.css", "design/i18n.js", "design/table.js", "design/values.js", "design/xlsx.js", "design/fonts/cabin.woff2", "cedolini.csv", "f24.csv",
   "modello_cedolini.csv", "modello_f24.csv"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(COPIA).then((c) => c.addAll(PAGINA)).then(() => self.skipWaiting())));

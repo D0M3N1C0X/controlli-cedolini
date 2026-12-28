@@ -2,6 +2,8 @@
 // tests/js/check_controlli.mjs li fa girare sui dati di casi preparati in Python
 // (tests/fixtures/js_vectors.json) e la CI fallisce alla prima differenza.
 
+import { dates, number, numbers } from "./design/values.js";
+
 export const CONTROLLI = {
   C01: ["Minimo tabellare", "alta"], C02: ["Scatti di anzianità", "alta"], C03: ["Contributi INPS", "alta"],
   C04: ["Quota TFR", "media"], C05: ["Residuo ferie", "media"], C06: ["Quadratura", "alta"],
@@ -726,42 +728,19 @@ const FACOLTATIVI = ["ratei_13", "ratei_14", "preavviso_giorni", "tredicesima", 
   "cuneo_anno_prec", "ti_anno_prec", "assenza_trattenuta", "integrazione_datore", "indennita_preavviso"];
 const DATE_FACOLTATIVE = ["malattia_dal", "malattia_al", "maternita_dal", "maternita_al"];
 
-export function numero(s, decimaleVirgola) {
-  if (s === "" || s == null) return 0;
-  let t = String(s).replace(/\s|€|'/g, "").replace(/^[−–]/, "-").replace(/^\((.+)\)$/, "-$1")
-    .replace(/^(.+)-$/, "-$1");                                               // "12,50-": il segno in coda di molti export
-  // Il formato del file decide solo dove un numero è ambiguo ("1.234"): "1234.56" in un file con la virgola non è 123456
-  const virgola = t.lastIndexOf(","), punto = t.lastIndexOf(".");
-  if (virgola >= 0 && punto >= 0) t = virgola > punto ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
-  else if (virgola >= 0) t = !decimaleVirgola && /^-?\d{1,3}(,\d{3})+$/.test(t) ? t.replace(/,/g, "") : t.replace(",", ".");
-  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t) && (decimaleVirgola || t.split(".").length > 2)) t = t.replace(/\./g, "");
-  const n = Number(t);
-  if (Number.isNaN(n)) throw new Error(`numero non valido: "${s}"`);
-  return n;
-}
-
-export function data(s) {
-  const t = String(s).trim();
-  let iso = null;
-  let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (m) iso = `${m[1]}-${m[2]}-${m[3]}`;
-  m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
-  if (m) iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-  m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2})$/);                      // 01/09/26; da 51 in su è il Novecento
-  if (m) iso = `${Number(m[3]) > 50 ? 19 : 20}${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-  m = t.match(/^((?:19|20)\d{2})(\d{2})(\d{2})$/);
-  if (m) iso = `${m[1]}-${m[2]}-${m[3]}`;
-  // una data che esiste davvero: niente 31 febbraio o mese 13
-  const [y, mo, d] = (iso || "").split("-").map(Number);
-  const dt = iso && new Date(Date.UTC(y, mo - 1, d));
-  if (!dt || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) throw new Error(`data non valida: "${s}"`);
-  return iso;
-}
+// Come si legge una cella lo decide design/values.js, uguale per tutti gli strumenti HR; qui si decide che cosa farne: una
+// cifra vuota vale zero, un valore che non si legge è un errore.
+const esigi = (valore, cella, che) => { if (valore === undefined) throw new Error(`${che} non valid${che === "data" ? "a" : "o"}: "${cella}"`); return valore; };
+export const numero = (s, decimaleVirgola) => esigi(number(s, decimaleVirgola), s, "numero") ?? 0;
+export const data = (s) => esigi(dates([s])(s) ?? undefined, s, "data");
 
 // Le righe del file con numeri e date del motore. Un valore che non si legge non ferma il file: la cella finisce in
 // `problemi`, il suo nome in `illeggibili` della riga, e i controlli che la usano su quel cedolino non si fanno (D41).
 // Senza `problemi` si comporta come prima: il primo valore illeggibile è un'eccezione.
 export function normalizza(righe, decimaleVirgola, problemi = null) {
+  const colonna = (k) => righe.map((r) => r[k]), lettori = {};               // ogni colonna si legge tutta insieme
+  const cifra = (k) => { const l = lettori[k] ??= numbers(colonna(k), decimaleVirgola); return (v) => esigi(l(v), v, "numero") ?? 0; };
+  const giorno = (k) => { const l = lettori[k] ??= dates(colonna(k)); return (v) => esigi(l(v), v, "data"); };
   return righe.map((r, i) => {
     const o = { ...r }, illeggibili = [];
     const leggi = (k, fn) => {
@@ -776,18 +755,18 @@ export function normalizza(righe, decimaleVirgola, problemi = null) {
     if ("part_time" in o) {
       o.part_time = leggi("part_time", (v) => {
         const s = String(v ?? "").trim();
-        const n = s.endsWith("%") ? numero(s.slice(0, -1), decimaleVirgola) / 100 : numero(s, decimaleVirgola);
+        const n = cifra("part_time")(v) / (s.endsWith("%") ? 100 : 1);
         // chi è a tempo pieno ha spesso la cella vuota, o zero: una quota di zero non esiste (D46)
         return n === 0 ? 1 : n > 1.5 ? n / 100 : n;
       });
     }
-    for (const k of NUMERI) if (k in o && k !== "part_time") o[k] = leggi(k, (v) => numero(v, decimaleVirgola));
+    for (const k of NUMERI) if (k in o && k !== "part_time") o[k] = leggi(k, cifra(k));
     for (const k of ["matricola", "cliente"]) if (k in o) o[k] = String(o[k] ?? "").trim();   // 1001 e "1001" sono lo stesso
     for (const k of FACOLTATIVI) {                        // facoltative: vuote vuol dire "non indicate", non zero
-      o[k] = k in o && String(o[k]).trim() !== "" ? leggi(k, (v) => numero(v, decimaleVirgola)) : null;
+      o[k] = k in o && String(o[k]).trim() !== "" ? leggi(k, cifra(k)) : null;
     }
-    if ("data_assunzione" in o) o.data_assunzione = leggi("data_assunzione", data);
-    for (const k of ["data_cessazione", ...DATE_FACOLTATIVE]) o[k] = vuoto(o[k]) ? null : leggi(k, data);
+    if ("data_assunzione" in o) o.data_assunzione = leggi("data_assunzione", (v) => giorno("data_assunzione")(v) ?? data(v));
+    for (const k of ["data_cessazione", ...DATE_FACOLTATIVE]) o[k] = vuoto(o[k]) ? null : leggi(k, giorno(k));
     o.tipo_cessazione = String(o.tipo_cessazione ?? "").trim().toLowerCase();
     if ("superminimo_assorbibile" in o) o.superminimo_assorbibile = /^(true|1|s[iì]|vero|x)$/i.test(String(o.superminimo_assorbibile));
     if ("livello" in o) o.livello = String(o.livello).replace(/[°º]/g, "").trim();

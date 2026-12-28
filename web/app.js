@@ -62,7 +62,7 @@ function esciDaEsempio() {
 }
 async function prendiFile(slot, file) {
   try {
-    const table = await readTable(file, { fields: slot === "f24" ? CAMPI_F24 : [...CAMPI_CEDOLINI, ...CAMPI_RIGHE] });
+    const table = await readTable(file, { fields: slot === "f24" ? CAMPI_F24 : [...CAMPI_CEDOLINI, ...CAMPI_RIGHE], loose: true });
     if (!table.rows.length) throw new Error(t("fileRighe", { n: 0 }));
     esciDaEsempio();
     files[slot] = { name: file.name, ...table };
@@ -121,11 +121,11 @@ function abbinaColonne() {
     const f = files[slot];
     if (!f) continue;
     if (slot !== "f24") {
-      righeMap[slot] = matchColumns(f.headers, CAMPI_RIGHE, savedMapping("righe-voce", f.headers)).mapping;
-      const persona = matchColumns(f.headers, CAMPI_PERSONA, savedMapping("righe", f.headers)).mapping;
+      righeMap[slot] = matchColumns(f.headers, CAMPI_RIGHE, savedMapping("righe-voce", f.headers), { loose: true }).mapping;
+      const persona = matchColumns(f.headers, CAMPI_PERSONA, savedMapping("righe", f.headers), { loose: true }).mapping;
       f.aRighe = aRighe(f.rows, righeMap[slot], persona);
     }
-    mapping[slot] = matchColumns(f.headers, campi(slot), savedMapping(chiaveSalvata(slot), f.headers)).mapping;
+    mapping[slot] = matchColumns(f.headers, campi(slot), savedMapping(chiaveSalvata(slot), f.headers), { loose: true }).mapping;
   }
   abbinaVoci();
 }
@@ -171,18 +171,18 @@ $("mappa").addEventListener("change", (e) => {
   const { slot, tipo, key } = e.target.dataset, f = files[slot];
   if (tipo === "voce") {
     righeMap[slot] = { ...righeMap[slot], [key]: e.target.value };
-    rememberMapping("righe-voce", f.headers, righeMap[slot]);
+    rememberMapping("righe-voce", f.headers, righeMap[slot], { device: true });
     abbinaColonne();
   } else {
     mapping[slot] = { ...mapping[slot], [key]: e.target.value };
-    rememberMapping(chiaveSalvata(slot), f.headers, mapping[slot]);
+    rememberMapping(chiaveSalvata(slot), f.headers, mapping[slot], { device: true });
   }
   cambiato();
 });
 $("voci-mappa").addEventListener("change", (e) => {
   const v = voci[+e.target.dataset.voce];
   v.campo = e.target.value;
-  rememberMapping("voci", ["voci"], { ...scelteVoci(), [v.codice]: v.campo });
+  rememberMapping("voci", ["voci"], { ...scelteVoci(), [v.codice]: v.campo }, { device: true });
   cambiato();
 });
 function cambiato() { risultato = null; $("risultati").hidden = true; leggiTutto(); disegnaGriglia(); }
